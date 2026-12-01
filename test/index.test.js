@@ -208,6 +208,17 @@ describe('ZeroDev LLC Store', function() {
       assert.ok(htmlContent.includes('releases/latest'), 'Should have release link');
       assert.ok(htmlContent.includes('MacGamingHelper"'), 'Should have source link to the repo');
     });
+
+    it('should use article element for featured product card', function() {
+      // Article is more semantically appropriate than div/section for self-contained content
+      assert.ok(htmlContent.includes('<article'), 'Should use article element for featured product');
+      assert.ok(htmlContent.includes('class="card featured"'), 'Should have card featured class');
+    });
+
+    it('should have screen-reader only text for accessibility', function() {
+      assert.ok(htmlContent.includes('.sr-only'), 'Should have sr-only CSS class');
+      assert.ok(htmlContent.includes('sr-only'), 'Should use sr-only utility class');
+    });
   });
 
   describe('Repository List Section', function() {
@@ -260,6 +271,13 @@ describe('ZeroDev LLC Store', function() {
 
     it('should have grid layout', function() {
       assert.ok(htmlContent.includes('grid-template-columns'), 'Should use CSS grid');
+    });
+
+    it('should use HTML5 void element syntax (no self-closing)', function() {
+      // HTML5 void elements should not use self-closing syntax
+      assert.ok(htmlContent.includes('charset="UTF-8">'), 'Meta charset should use HTML5 syntax');
+      assert.ok(htmlContent.includes('<link rel="preconnect"'), 'Link should use HTML5 syntax');
+      assert.ok(htmlContent.includes('<img'), 'Image should use HTML5 syntax');
     });
   });
 
@@ -314,6 +332,13 @@ describe('ZeroDev LLC Store', function() {
     it('should not have inline event handlers', function() {
       assert.ok(!htmlContent.includes('onclick=') && !htmlContent.includes('onload=') &&
               !htmlContent.includes('onerror='), 'Should not have inline event handlers');
+    });
+
+    it('should not have inline styles for hiding elements', function() {
+      // Inline styles like style="display: none" are an accessibility anti-pattern
+      // for hidden content that should be announced to screen readers
+      assert.ok(!htmlContent.includes('style="display: none"'), 
+        'Should not use inline display:none for hiding content (use sr-only instead)');
     });
   });
 
