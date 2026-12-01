@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ZeroDev LLC — Software Store</title>
 <meta name="description" content="Software by ZeroDev LLC. Mac Gaming Helper and more — built for macOS.">
-<!-- Replace this with your real Stripe Payment Link URL -->
+<meta name="theme-color" content="#05070f">
+<link rel="preconnect" href="https://raw.githubusercontent.com">
+<link rel="dns-prefetch" href="https://raw.githubusercontent.com">
 <script>
-  window.STRIPE_LINK = "https://buy.stripe.com/REPLACE_WITH_YOUR_PAYMENT_LINK";
+  window.STRIPE_LINK = "https://buy.stripe.com/banan5WhhT7gO7Ba";
   window.GITHUB_USER = "ZeroXSHDW";
 </script>
 <style>
@@ -49,40 +51,44 @@
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="brand">ZeroDev LLC · macOS software</div>
-    <h1>Software that makes your Mac <span class="grad">play harder</span></h1>
-    <p class="sub">Small, focused, offline-friendly macOS tools — built by ZeroDev LLC, sold with a simple one-time Stripe checkout.</p>
-  </header>
+  <a href="#main" class="skip-link" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden">Skip to main content</a>
+  <main class="wrap">
+    <header>
+      <div class="brand">ZeroDev LLC · macOS software</div>
+      <h1>Software that makes your Mac <span class="grad">play harder</span></h1>
+      <p class="sub">Small, focused, offline-friendly macOS tools — built by ZeroDev LLC, sold with a simple one-time Stripe checkout.</p>
+    </header>
 
-  <div class="hero">
-    <img src="https://raw.githubusercontent.com/ZeroXSHDW/MacGamingHelper/main/docs/screenshots/app-3d.png" alt="Mac Gaming Helper — 3D render of the application">
-  </div>
-
-  <!-- Featured product -->
-  <div class="grid">
-    <div class="card featured">
-      <span class="badge">Featured</span>
-      <h3>Mac Gaming Helper</h3>
-      <p>Turn a PlayStation DualSense or DualShock 4 into a first-class Mac controller — live desk, Pad Check, keyboard/mouse mapping, per-app game profiles, and a real-time performance overlay.</p>
-      <div class="meta"><span>macOS 14+</span><span>Apple silicon</span><span>one-time · lifetime updates</span></div>
-      <div class="row">
-        <a class="btn primary" id="buy-featured" href="#" target="_blank" rel="noopener">Buy now — $4.99</a>
-        <a class="btn ghost" href="https://github.com/ZeroXSHDW/MacGamingHelper/releases/latest" target="_blank" rel="noopener">Download</a>
-        <a class="btn ghost" href="https://github.com/ZeroXSHDW/MacGamingHelper" target="_blank" rel="noopener">Source</a>
-      </div>
+    <div class="hero">
+      <img src="https://raw.githubusercontent.com/ZeroXSHDW/MacGamingHelper/main/docs/screenshots/app-3d.png" alt="Mac Gaming Helper app - real-time performance overlay with controller mapping UI" width="920" height="auto">
     </div>
-  </div>
 
-  <!-- All software (fetched live from GitHub) -->
-  <h2>All software</h2>
-  <div class="grid" id="repos"><p style="color:var(--muted)">Loading repositories…</p></div>
+    <!-- Featured product -->
+    <section aria-labelledby="featured-heading">
+      <h2 id="featured-heading" style="display:none">Featured Product</h2>
+      <div class="grid">
+        <div class="card featured" role="region" aria-label="Featured: Mac Gaming Helper">
+          <span class="badge">Featured</span>
+          <h3>Mac Gaming Helper</h3>
+          <p>Turn a PlayStation DualSense or DualShock 4 into a first-class Mac controller — live desk, Pad Check, keyboard/mouse mapping, per-app game profiles, and a real-time performance overlay.</p>
+          <div class="meta"><span>macOS 14+</span><span>Apple silicon</span><span>one-time · lifetime updates</span></div>
+          <div class="row">
+            <a class="btn primary" id="buy-featured" href="#" target="_blank" rel="noopener">Buy now — $4.99</a>
+            <a class="btn ghost" href="https://github.com/ZeroXSHDW/MacGamingHelper/releases/latest" target="_blank" rel="noopener">Download</a>
+            <a class="btn ghost" href="https://github.com/ZeroXSHDW/MacGamingHelper" target="_blank" rel="noopener">Source</a>
+          </div>
+        </div>
+      </div>
+    </section>
 
-  <footer>
-    © 2026 <a href="https://zerodevllc.com" target="_blank" rel="noopener">ZeroDev LLC</a> · <a href="https://github.com/ZeroXSHDW" target="_blank" rel="noopener">GitHub</a> · Payments processed securely by Stripe
-  </footer>
-</div>
+    <!-- All software (fetched live from GitHub) -->
+    <h2 id="all-software-heading">All software</h2>
+    <div class="grid" id="repos" aria-live="polite"><p style="color:var(--muted)">Loading repositories…</p></div>
+
+    <footer role="contentinfo">
+      © 2026 <a href="https://zerodevllc.com" target="_blank" rel="noopener">ZeroDev LLC</a> · <a href="https://github.com/ZeroXSHDW" target="_blank" rel="noopener">GitHub</a> · Payments processed securely by Stripe
+    </footer>
+  </main>
 
 <script>
   document.getElementById('buy-featured').href = window.STRIPE_LINK;

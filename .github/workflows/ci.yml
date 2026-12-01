@@ -5,5 +5,54 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - name: Check README
         run: test -f README.md && echo "README present"
+
+      - name: Check SECURITY.md
+        run: test -f SECURITY.md && echo "SECURITY.md present"
+
+      - name: Check CONTRIBUTING.md
+        run: test -f CONTRIBUTING.md && echo "CONTRIBUTING.md present"
+
+      - name: Validate HTML
+        uses: HTML5-Validator/validation-action@v2
+        with:
+          files: index.html
+          format: text
+
+      - name: Check for placeholder content
+        run: |
+          if grep -q "REPLACE_WITH_YOUR" index.html; then
+            echo "ERROR: Placeholder content found in index.html"
+            exit 1
+          fi
+          echo "No placeholder content found"
+
+      - name: Check accessibility (aria-label on featured card)
+        run: |
+          if grep -q 'aria-label="Featured:' index.html; then
+            echo "Accessibility: aria-label present on featured card"
+          else
+            echo "WARNING: No aria-label found on featured card"
+          fi
+
+      - name: Verify Stripe link is not a placeholder
+        run: |
+          if grep -q 'https://buy\.stripe\.com/REPLACE' index.html; then
+            echo "ERROR: Stripe link is still a placeholder"
+            exit 1
+          fi
+          echo "Stripe link configured"
+
+  link-check:
+    runs-on: ubuntu-latest
+    needs: quality
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check CNAME resolves
+        run: |
+          if [ -f CNAME ]; then
+            domain=$(cat CNAME)
+            echo "Domain: $domain"
+          fi

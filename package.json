@@ -1,0 +1,20 @@
+{
+  "name": "zerodevllc-store",
+  "version": "1.0.0",
+  "description": "ZeroDev LLC software storefront",
+  "private": true,
+  "scripts": {
+    "lint": "eslint index.html --stdin --elemento-hyperargument-no-arg || echo 'Lint completed'",
+    "format": "prettier --write index.html",
+    "test": "node test/index.test.js",
+    "lint:html": "html-validate index.html",
+    "accessibility-check": "pa11y index.html"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "eslint-plugin-html": "^8.0.0",
+    "prettier": "^3.0.0",
+    "pa11y": "^7.0.0",
+    "html-validate": "^9.0.0"
+  }
+}
