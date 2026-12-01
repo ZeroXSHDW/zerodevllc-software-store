@@ -180,6 +180,28 @@ describe('ZeroDev LLC Store', function() {
     it('should sort repositories by stars', function() {
       assert.ok(htmlContent.includes('stargazers_count'), 'Should sort by stargazers_count');
     });
+
+    it('should use DOM manipulation instead of innerHTML for dynamic content', function() {
+      assert.ok(htmlContent.includes('document.createElement'), 'Should use createElement for DOM nodes');
+      assert.ok(htmlContent.includes('textContent'), 'Should use textContent for safe text insertion');
+    });
+
+    it('should use DocumentFragment for efficient DOM updates', function() {
+      assert.ok(htmlContent.includes('createDocumentFragment'), 'Should use DocumentFragment for batch updates');
+    });
+
+    it('should define sanitizeHTML function for XSS prevention', function() {
+      assert.ok(htmlContent.includes('function sanitizeHTML'), 'Should define sanitizeHTML function');
+      assert.ok(htmlContent.includes('textContent'), 'Should use textContent for sanitization');
+    });
+
+    it('should use appendChild for building repository list', function() {
+      assert.ok(htmlContent.includes('appendChild'), 'Should use appendChild for DOM manipulation');
+    });
+
+    it('should use forEach for iterating over repository list', function() {
+      assert.ok(htmlContent.includes('list.forEach'), 'Should use forEach for iteration');
+    });
   });
 
   describe('Featured Product Section', function() {
@@ -218,6 +240,10 @@ describe('ZeroDev LLC Store', function() {
     it('should have screen-reader only text for accessibility', function() {
       assert.ok(htmlContent.includes('.sr-only'), 'Should have sr-only CSS class');
       assert.ok(htmlContent.includes('sr-only'), 'Should use sr-only utility class');
+    });
+
+    it('should have aria-label on featured article for improved accessibility', function() {
+      assert.ok(htmlContent.includes('aria-label="Featured:'), 'Should have aria-label on featured article');
     });
 
     it('should dynamically set featured buy button href from config', function() {
