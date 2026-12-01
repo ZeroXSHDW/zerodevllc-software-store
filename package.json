@@ -6,7 +6,7 @@
   "scripts": {
     "lint": "eslint index.html --stdin --elemento-hyperargument-no-arg || echo 'Lint completed'",
     "format": "prettier --write index.html",
-    "test": "node test/index.test.js",
+    "test": "mocha test/index.test.js",
     "lint:html": "html-validate index.html",
     "accessibility-check": "pa11y index.html"
   },
@@ -15,6 +15,7 @@
     "eslint-plugin-html": "^8.0.0",
     "prettier": "^3.0.0",
     "pa11y": "^7.0.0",
-    "html-validate": "^9.0.0"
+    "html-validate": "^9.0.0",
+    "mocha": "^10.0.0"
   }
 }
