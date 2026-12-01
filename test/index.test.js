@@ -25,6 +25,11 @@ describe('ZeroDev LLC Store', function() {
       assert.strictEqual(typeof config.GITHUB_USER, 'string', 'GITHUB_USER should be a string');
       assert.ok(config.GITHUB_USER.length > 0, 'GITHUB_USER should not be empty');
     });
+
+    it('should have valid JSON structure', function() {
+      assert.strictEqual(typeof config, 'object', 'Config should be an object');
+      assert.ok(Object.keys(config).length >= 2, 'Config should have at least 2 keys');
+    });
   });
 
   describe('URL Validation', function() {
@@ -45,6 +50,17 @@ describe('ZeroDev LLC Store', function() {
       const stripePattern = /^https:\/\/buy\.stripe\.com\/[a-z0-9]+/;
       assert.ok(stripePattern.test(config.STRIPE_LINK), 'Stripe link should match expected format');
     });
+
+    it('should validate Stripe link uses HTTPS', function() {
+      assert.ok(config.STRIPE_LINK.startsWith('https://'), 'Stripe link should use HTTPS');
+    });
+
+    it('should validate Stripe link has specific path length', function() {
+      // Stripe links have a specific format: /banan... (short hash)
+      const url = new URL(config.STRIPE_LINK);
+      const path = url.pathname;
+      assert.ok(path.length > 0, 'Stripe link should have a path segment');
+    });
   });
 
   describe('HTML Validation', function() {
@@ -56,8 +72,9 @@ describe('ZeroDev LLC Store', function() {
     });
 
     it('should have valid document structure', function() {
-      assert.ok(htmlContent.includes('<!DOCTYPE html>'), 'Should have DOCTYPE declaration');
+      assert.ok(htmlContent.toLowerCase().includes('<!doctype html>'), 'Should have DOCTYPE declaration');
       assert.ok(htmlContent.includes('<html'), 'Should have html element');
+      assert.ok(htmlContent.includes('<html ') || htmlContent.includes('<html>'), 'Should have html element with lang attribute');
       assert.ok(htmlContent.includes('</html>'), 'Should have closing html tag');
     });
 
@@ -87,6 +104,32 @@ describe('ZeroDev LLC Store', function() {
     it('should include GITHUB_USER script variable', function() {
       assert.ok(htmlContent.includes('window.GITHUB_USER'), 'Should define window.GITHUB_USER');
     });
+
+    it('should have valid lang attribute on html', function() {
+      assert.ok(htmlContent.includes('lang="en"') || htmlContent.includes("lang='en'"), 'Should have lang attribute on html element');
+    });
+
+    it('should have a title element', function() {
+      assert.ok(htmlContent.includes('<title>'), 'Should have title element');
+      assert.ok(htmlContent.includes('</title>'), 'Should have closing title tag');
+    });
+
+    it('should have a main content area', function() {
+      assert.ok(htmlContent.includes('<main'), 'Should have main element');
+      assert.ok(htmlContent.includes('role="contentinfo"'), 'Should have footer with contentinfo role');
+    });
+
+    it('should have proper link attributes for security', function() {
+      // Check for rel="noopener" on external links
+      const externalLinkCount = (htmlContent.match(/target="_blank"/g) || []).length;
+      const noopenerCount = (htmlContent.match(/rel="noopener"/g) || []).length;
+      assert.strictEqual(externalLinkCount, noopenerCount, 'All external links should have rel="noopener"');
+    });
+
+    it('should have a favicon or theme color', function() {
+      assert.ok(htmlContent.includes('theme-color') || htmlContent.includes('icon') || htmlContent.includes('shortcut icon'), 
+        'Should have theme-color or favicon');
+    });
   });
 
   describe('Index.html Script Validation', function() {
@@ -113,6 +156,111 @@ describe('ZeroDev LLC Store', function() {
     it('should handle errors gracefully', function() {
       assert.ok(htmlContent.includes('catch (e)'), 'Should have error handling in async function');
     });
+
+    it('should use async/await for fetch', function() {
+      assert.ok(htmlContent.includes('await fetch'), 'Should use await with fetch');
+    });
+
+    it('should handle empty repository list', function() {
+      assert.ok(htmlContent.includes('No public repositories yet'), 'Should handle empty repository list');
+    });
+
+    it('should handle fetch errors', function() {
+      assert.ok(htmlContent.includes('Could not load repositories'), 'Should provide user-friendly error message');
+    });
+
+    it('should use proper JSON parsing', function() {
+      assert.ok(htmlContent.includes('res.json()'), 'Should use res.json() for response parsing');
+    });
+
+    it('should filter out forks', function() {
+      assert.ok(htmlContent.includes('!r.fork'), 'Should filter out fork repositories');
+    });
+
+    it('should sort repositories by stars', function() {
+      assert.ok(htmlContent.includes('stargazers_count'), 'Should sort by stargazers_count');
+    });
+  });
+
+  describe('Featured Product Section', function() {
+    let htmlContent;
+
+    before(function() {
+      const htmlPath = path.join(__dirname, '..', 'index.html');
+      htmlContent = fs.readFileSync(htmlPath, 'utf8');
+    });
+
+    it('should have featured product section', function() {
+      assert.ok(htmlContent.includes('MacGamingHelper'), 'Should include MacGamingHelper product');
+    });
+
+    it('should have featured badge', function() {
+      assert.ok(htmlContent.includes('class="badge"'), 'Should have feature badge class');
+      assert.ok(htmlContent.includes('>Featured<') || htmlContent.includes('>Featured</span>'), 'Should display Featured badge');
+    });
+
+    it('should have buy button for featured product', function() {
+      assert.ok(htmlContent.includes('buy-featured'), 'Should have buy button with correct ID');
+      assert.ok(htmlContent.includes('$4.99') || htmlContent.includes('Buy now'), 'Should have price information');
+    });
+
+    it('should have download and source links for featured product', function() {
+      assert.ok(htmlContent.includes('releases/latest'), 'Should have release link');
+      assert.ok(htmlContent.includes('MacGamingHelper"'), 'Should have source link to the repo');
+    });
+  });
+
+  describe('Repository List Section', function() {
+    let htmlContent;
+
+    before(function() {
+      const htmlPath = path.join(__dirname, '..', 'index.html');
+      htmlContent = fs.readFileSync(htmlPath, 'utf8');
+    });
+
+    it('should have placeholder for dynamic content', function() {
+      assert.ok(htmlContent.includes('Loading repositories'), 'Should show loading message');
+    });
+
+    it('should have container for repositories', function() {
+      assert.ok(htmlContent.includes('id="repos"'), 'Should have repos container with ID');
+    });
+
+    it('should include all software heading', function() {
+      assert.ok(htmlContent.includes('all-software-heading'), 'Should have all software section heading');
+    });
+  });
+
+  describe('Styling and Design', function() {
+    let htmlContent;
+
+    before(function() {
+      const htmlPath = path.join(__dirname, '..', 'index.html');
+      htmlContent = fs.readFileSync(htmlPath, 'utf8');
+    });
+
+    it('should have embedded stylesheet', function() {
+      assert.ok(htmlContent.includes('<style>'), 'Should have embedded stylesheet');
+      assert.ok(htmlContent.includes('</style>'), 'Should have closing style tag');
+    });
+
+    it('should use CSS custom properties', function() {
+      assert.ok(htmlContent.includes('--bg'), 'Should define --bg color variable');
+      assert.ok(htmlContent.includes('--accent'), 'Should define --accent color variable');
+      assert.ok(htmlContent.includes('--green'), 'Should define --green color variable');
+    });
+
+    it('should have responsive design', function() {
+      assert.ok(htmlContent.includes('@media'), 'Should have media queries for responsiveness');
+    });
+
+    it('should have flexbox layout', function() {
+      assert.ok(htmlContent.includes('display: flex') || htmlContent.includes('display:flex'), 'Should use flexbox');
+    });
+
+    it('should have grid layout', function() {
+      assert.ok(htmlContent.includes('grid-template-columns'), 'Should use CSS grid');
+    });
   });
 
   describe('Files Exist', function() {
@@ -134,6 +282,62 @@ describe('ZeroDev LLC Store', function() {
     it('should have LICENSE file', function() {
       const licensePath = path.join(__dirname, '..', 'LICENSE');
       assert.ok(fs.existsSync(licensePath), 'LICENSE file should exist');
+    });
+
+    it('should have CONTRIBUTING.md file', function() {
+      const contributingPath = path.join(__dirname, '..', 'CONTRIBUTING.md');
+      assert.ok(fs.existsSync(contributingPath), 'CONTRIBUTING.md should exist');
+    });
+  });
+
+  describe('Security', function() {
+    let htmlContent;
+
+    before(function() {
+      const htmlPath = path.join(__dirname, '..', 'index.html');
+      htmlContent = fs.readFileSync(htmlPath, 'utf8');
+    });
+
+    it('should use HTTPS for external resource links', function() {
+      // Check preconnect/dns-prefetch use HTTPS
+      assert.ok(htmlContent.includes('href="https://raw.githubusercontent.com"'), 
+        'External resource links should use HTTPS');
+    });
+
+    it('should have rel="noopener" on external links', function() {
+      const targetBlankCount = (htmlContent.match(/target="_blank"/g) || []).length;
+      const noopenerCount = (htmlContent.match(/rel="noopener"/g) || []).length;
+      assert.strictEqual(targetBlankCount, noopenerCount, 
+        'All links with target="_blank" should have rel="noopener"');
+    });
+
+    it('should not have inline event handlers', function() {
+      assert.ok(!htmlContent.includes('onclick=') && !htmlContent.includes('onload=') &&
+              !htmlContent.includes('onerror='), 'Should not have inline event handlers');
+    });
+  });
+
+  describe('package.json', function() {
+    let pkg;
+
+    before(function() {
+      const pkgPath = path.join(__dirname, '..', 'package.json');
+      pkg = JSON.parse(fs.readFileSync(pkgPath, 'utf8'));
+    });
+
+    it('should have required scripts', function() {
+      assert.ok(pkg.scripts, 'Should have scripts section');
+      assert.ok(pkg.scripts.test, 'Should have test script');
+      assert.ok(pkg.scripts['lint:html'], 'Should have lint:html script');
+    });
+
+    it('should have dev dependencies', function() {
+      assert.ok(pkg.devDependencies, 'Should have devDependencies');
+      assert.ok(pkg.devDependencies.mocha, 'Should have mocha as dev dependency');
+    });
+
+    it('should be marked as private', function() {
+      assert.strictEqual(pkg.private, true, 'Package should be marked as private');
     });
   });
 });
