@@ -146,6 +146,12 @@
         text-align: center;
         margin-top: 10px;
       }
+      .note-muted {
+        color: var(--muted);
+        font-size: 13px;
+        text-align: center;
+        margin-top: 10px;
+      }
       h2 {
         font-size: 28px;
         margin: 56px 0 18px;
@@ -286,8 +292,7 @@
               game profiles, and a real-time performance overlay.
             </p>
             <div class="meta">
-              <span>macOS 14+</span><span>Apple silicon</span
-              ><span>one-time · lifetime updates</span>
+              <span>macOS 14+</span><span>Apple silicon</span><span>one-time · lifetime updates</span>
             </div>
             <div class="row">
               <a
@@ -296,22 +301,19 @@
                 href="https://buy.stripe.com/banan5WhhT7gO7Ba"
                 target="_blank"
                 rel="noopener"
-                >Buy now — $4.99</a
-              >
+              >Buy now — $4.99</a>
               <a
                 class="btn ghost"
                 href="https://github.com/ZeroXSHDW/MacGamingHelper/releases/latest"
                 target="_blank"
                 rel="noopener"
-                >Download</a
-              >
+              >Download</a>
               <a
                 class="btn ghost"
                 href="https://github.com/ZeroXSHDW/MacGamingHelper"
                 target="_blank"
                 rel="noopener"
-                >Source</a
-              >
+              >Source</a>
             </div>
           </article>
         </div>
@@ -348,6 +350,9 @@
               window.GITHUB_USER +
               "/repos?per_page=100&sort=updated",
           );
+          if (!res.ok) {
+            throw new Error(`GitHub API error: ${res.status}`);
+          }
           const repos = await res.json();
           const featured = "MacGamingHelper";
           const list = repos
@@ -361,7 +366,7 @@
             );
           if (!list.length) {
             el.innerHTML =
-              '<p style="color:var(--muted)">No public repositories yet.</p>';
+              '<p class="note-muted">No public repositories yet.</p>';
             return;
           }
           el.innerHTML = list
@@ -384,7 +389,7 @@
             .join("");
         } catch (e) {
           el.innerHTML =
-            '<p style="color:var(--muted)">Could not load repositories from GitHub.</p>';
+            '<p class="note-muted">Could not load repositories from GitHub.</p>';
         }
       }
       loadRepos();

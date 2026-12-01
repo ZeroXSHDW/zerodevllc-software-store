@@ -219,6 +219,14 @@ describe('ZeroDev LLC Store', function() {
       assert.ok(htmlContent.includes('.sr-only'), 'Should have sr-only CSS class');
       assert.ok(htmlContent.includes('sr-only'), 'Should use sr-only utility class');
     });
+
+    it('should dynamically set featured buy button href from config', function() {
+      // The featured buy button href is set dynamically from window.STRIPE_LINK
+      assert.ok(htmlContent.includes('buy-featured'), 'Should have buy button with correct ID');
+      assert.ok(htmlContent.includes('document.getElementById("buy-featured").href = window.STRIPE_LINK') ||
+              htmlContent.includes('buy-featured").href'),
+        'Featured buy button href should be set from window.STRIPE_LINK');
+    });
   });
 
   describe('Repository List Section', function() {
@@ -278,6 +286,11 @@ describe('ZeroDev LLC Store', function() {
       assert.ok(htmlContent.includes('charset="UTF-8">'), 'Meta charset should use HTML5 syntax');
       assert.ok(htmlContent.includes('<link rel="preconnect"'), 'Link should use HTML5 syntax');
       assert.ok(htmlContent.includes('<img'), 'Image should use HTML5 syntax');
+    });
+
+    it('should have note-muted CSS class for error messages', function() {
+      // Error and empty state messages should use CSS classes
+      assert.ok(htmlContent.includes('.note-muted'), 'Should define note-muted CSS class for muted messages');
     });
   });
 
@@ -339,6 +352,18 @@ describe('ZeroDev LLC Store', function() {
       // for hidden content that should be announced to screen readers
       assert.ok(!htmlContent.includes('style="display: none"'), 
         'Should not use inline display:none for hiding content (use sr-only instead)');
+    });
+
+    it('should not use inline style attributes for error messages', function() {
+      // Error messages should use CSS classes instead of inline styles
+      assert.ok(!htmlContent.includes('style="color:var(--muted)"'), 
+        'Should not use inline style for muted text (use note-muted class)');
+    });
+
+    it('should check HTTP response status in fetch', function() {
+      // Should handle non-OK HTTP responses gracefully
+      assert.ok(htmlContent.includes('res.ok') || htmlContent.includes('!res.ok'),
+        'Should check res.ok for HTTP response status');
     });
   });
 
