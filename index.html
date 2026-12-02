@@ -1,16 +1,16 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>ZeroDev LLC — Software Store</title>
     <meta
       name="description"
       content="Software by ZeroDev LLC. Mac Gaming Helper and more — built for macOS."
-    >
-    <meta name="theme-color" content="#05070f">
-    <link rel="preconnect" href="https://raw.githubusercontent.com">
-    <link rel="dns-prefetch" href="https://raw.githubusercontent.com">
+    />
+    <meta name="theme-color" content="#05070f" />
+    <link rel="preconnect" href="https://raw.githubusercontent.com" />
+    <link rel="dns-prefetch" href="https://raw.githubusercontent.com" />
     <script>
       window.STRIPE_LINK = "https://buy.stripe.com/banan5WhhT7gO7Ba";
       window.GITHUB_USER = "ZeroXSHDW";
@@ -273,7 +273,7 @@
           alt="Mac Gaming Helper app - real-time performance overlay with controller mapping UI"
           title="Mac Gaming Helper - Controller mapping and performance overlay"
           width="920"
-        >
+        />
       </div>
 
       <!-- Featured product -->
@@ -292,7 +292,8 @@
               game profiles, and a real-time performance overlay.
             </p>
             <div class="meta">
-              <span>macOS 14+</span><span>Apple silicon</span><span>one-time · lifetime updates</span>
+              <span>macOS 14+</span><span>Apple silicon</span
+              ><span>one-time · lifetime updates</span>
             </div>
             <div class="row">
               <a
@@ -301,19 +302,22 @@
                 href="https://buy.stripe.com/banan5WhhT7gO7Ba"
                 target="_blank"
                 rel="noopener"
-              >Buy now — $4.99</a>
+                >Buy now — $4.99</a
+              >
               <a
                 class="btn ghost"
                 href="https://github.com/ZeroXSHDW/MacGamingHelper/releases/latest"
                 target="_blank"
                 rel="noopener"
-              >Download</a>
+                >Download</a
+              >
               <a
                 class="btn ghost"
                 href="https://github.com/ZeroXSHDW/MacGamingHelper"
                 target="_blank"
                 rel="noopener"
-              >Source</a>
+                >Source</a
+              >
             </div>
           </article>
         </div>
@@ -403,9 +407,9 @@
               meta.appendChild(langSpan);
             }
             const starSpan = document.createElement("span");
-            starSpan.innerHTML = "★ " + r.stargazers_count;
+            starSpan.textContent = "★ " + (r.stargazers_count || 0);
             meta.appendChild(starSpan);
-            if (r.license) {
+            if (r.license && r.license.spdx_id) {
               const licenseSpan = document.createElement("span");
               licenseSpan.textContent = r.license.spdx_id;
               meta.appendChild(licenseSpan);

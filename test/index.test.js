@@ -202,6 +202,20 @@ describe('ZeroDev LLC Store', function() {
     it('should use forEach for iterating over repository list', function() {
       assert.ok(htmlContent.includes('list.forEach'), 'Should use forEach for iteration');
     });
+
+    it('should use textContent instead of innerHTML for star count to prevent XSS', function() {
+      // innerHTML was replaced with textContent for starSpan for security
+      assert.ok(!htmlContent.includes('starSpan.innerHTML'), 'Should use textContent, not innerHTML for star span');
+      assert.ok(htmlContent.includes('starSpan.textContent'), 'Should set starSpan.textContent');
+    });
+
+    it('should handle null/undefined license properties safely', function() {
+      assert.ok(htmlContent.includes('r.license && r.license.spdx_id'), 'Should check license.spdx_id exists before use');
+    });
+
+    it('should provide default fallback for stargazers_count', function() {
+      assert.ok(htmlContent.includes('r.stargazers_count || 0'), 'Should provide default value for stargazers_count');
+    });
   });
 
   describe('Featured Product Section', function() {
@@ -307,9 +321,9 @@ describe('ZeroDev LLC Store', function() {
       assert.ok(htmlContent.includes('grid-template-columns'), 'Should use CSS grid');
     });
 
-    it('should use HTML5 void element syntax (no self-closing)', function() {
-      // HTML5 void elements should not use self-closing syntax
-      assert.ok(htmlContent.includes('charset="UTF-8">'), 'Meta charset should use HTML5 syntax');
+    it('should use valid HTML5 void element syntax', function() {
+      // Both <meta charset="UTF-8"> and <meta charset="UTF-8" /> are valid HTML5
+      assert.ok(htmlContent.includes('charset="UTF-8"'), 'Meta charset should be present');
       assert.ok(htmlContent.includes('<link rel="preconnect"'), 'Link should use HTML5 syntax');
       assert.ok(htmlContent.includes('<img'), 'Image should use HTML5 syntax');
     });
