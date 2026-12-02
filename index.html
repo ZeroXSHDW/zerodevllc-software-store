@@ -39,8 +39,7 @@
         --accent: #2e86f0;
         --green: #2ecf6a;
         --radius: 18px;
-        --font:
-          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       }
       * {
         margin: 0;
@@ -259,11 +258,12 @@
       <header>
         <div class="brand">ZeroDev LLC · macOS software</div>
         <h1>
-          Software that makes your Mac <span class="grad">play harder</span>
+          Software that makes your Mac
+          <span class="grad">play harder</span>
         </h1>
         <p class="sub">
-          Small, focused, offline-friendly macOS tools — built by ZeroDev LLC,
-          sold with a simple one-time Stripe checkout.
+          Small, focused, offline-friendly macOS tools — built by ZeroDev LLC, sold with
+          a simple one-time Stripe checkout.
         </p>
       </header>
 
@@ -280,20 +280,18 @@
       <section aria-labelledby="featured-heading">
         <h2 id="featured-heading" class="sr-only">Featured Product</h2>
         <div class="grid">
-          <article
-            class="card featured"
-            aria-label="Featured: Mac Gaming Helper"
-          >
+          <article class="card featured" aria-label="Featured: Mac Gaming Helper">
             <span class="badge">Featured</span>
             <h3>Mac Gaming Helper</h3>
             <p>
               Turn a PlayStation DualSense or DualShock 4 into a first-class Mac
-              controller — live desk, Pad Check, keyboard/mouse mapping, per-app
-              game profiles, and a real-time performance overlay.
+              controller — live desk, Pad Check, keyboard/mouse mapping, per-app game
+              profiles, and a real-time performance overlay.
             </p>
             <div class="meta">
-              <span>macOS 14+</span><span>Apple silicon</span
-              ><span>one-time · lifetime updates</span>
+              <span>macOS 14+</span>
+              <span>Apple silicon</span>
+              <span>one-time · lifetime updates</span>
             </div>
             <div class="row">
               <a
@@ -302,22 +300,25 @@
                 href="https://buy.stripe.com/banan5WhhT7gO7Ba"
                 target="_blank"
                 rel="noopener"
-                >Buy now — $4.99</a
               >
+                Buy now — $4.99
+              </a>
               <a
                 class="btn ghost"
                 href="https://github.com/ZeroXSHDW/MacGamingHelper/releases/latest"
                 target="_blank"
                 rel="noopener"
-                >Download</a
               >
+                Download
+              </a>
               <a
                 class="btn ghost"
                 href="https://github.com/ZeroXSHDW/MacGamingHelper"
                 target="_blank"
                 rel="noopener"
-                >Source</a
               >
+                Source
+              </a>
             </div>
           </article>
         </div>
@@ -331,13 +332,9 @@
 
       <footer role="contentinfo">
         © 2026
-        <a href="https://zerodevllc.com" target="_blank" rel="noopener">
-          ZeroDev LLC
-        </a>
+        <a href="https://zerodevllc.com" target="_blank" rel="noopener">ZeroDev LLC</a>
         ·
-        <a href="https://github.com/ZeroXSHDW" target="_blank" rel="noopener">
-          GitHub
-        </a>
+        <a href="https://github.com/ZeroXSHDW" target="_blank" rel="noopener">GitHub</a>
         · Payments processed securely by Stripe
       </footer>
     </main>
@@ -362,7 +359,8 @@
         // Validate config before making request
         if (!window.GITHUB_USER || !window.STRIPE_LINK) {
           console.error("Missing required configuration (GITHUB_USER or STRIPE_LINK)");
-          el.innerHTML = '<p class="note-muted">Configuration error. Please check config.</p>';
+          el.innerHTML =
+            '<p class="note-muted">Configuration error. Please check config.</p>';
           return;
         }
 
@@ -395,8 +393,7 @@
                   : (b.stargazers_count || 0) - (a.stargazers_count || 0),
             );
           if (!list.length) {
-            el.innerHTML =
-              '<p class="note-muted">No public repositories yet.</p>';
+            el.innerHTML = '<p class="note-muted">No public repositories yet.</p>';
             return;
           }
           // Using DocumentFragment for better performance and safer DOM manipulation
