@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "description": "ZeroDev LLC software storefront",
   "private": true,
+  "type": "module",
   "scripts": {
     "lint": "eslint .",
     "format": "prettier --write index.html",

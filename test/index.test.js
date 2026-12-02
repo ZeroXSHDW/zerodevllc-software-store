@@ -1,6 +1,9 @@
-const assert = require('assert');
-const fs = require('fs');
-const path = require('path');
+import assert from 'node:assert';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 /**
  * Test suite for ZeroDev LLC Software Store
@@ -221,7 +224,8 @@ describe('ZeroDev LLC Store', function() {
       assert.ok(htmlContent.includes('starSpan.textContent'), 'Should set starSpan.textContent');
       assert.ok(!htmlContent.includes('starSpan.innerHTML'), 'Should not use starSpan.innerHTML');
       // Description text uses textContent
-      assert.ok(htmlContent.includes('p.textContent = r.description'), 'Should use textContent for descriptions');
+      assert.ok(htmlContent.includes('p.textContent = r.description') || htmlContent.includes('p.textContent = r.description ||'), 
+        'Should use textContent for descriptions');
     });
 
     it('should use appendChild for building repository list', function() {
@@ -257,8 +261,8 @@ describe('ZeroDev LLC Store', function() {
       assert.ok(htmlContent.includes('window.GITHUB_USER') && htmlContent.includes('window.STRIPE_LINK'),
         'Should reference config variables');
       assert.ok(htmlContent.includes('Missing required configuration') || 
-              htmlContent.includes('!window.GITHUB_USER') || 
-              htmlContent.includes('!window.STRIPE_LINK'),
+            htmlContent.includes('!window.GITHUB_USER') || 
+            htmlContent.includes('!window.STRIPE_LINK'),
         'Should validate config before API call');
     });
 
@@ -439,7 +443,7 @@ describe('ZeroDev LLC Store', function() {
 
     it('should not have inline event handlers', function() {
       assert.ok(!htmlContent.includes('onclick=') && !htmlContent.includes('onload=') &&
-              !htmlContent.includes('onerror='), 'Should not have inline event handlers');
+            !htmlContent.includes('onerror='), 'Should not have inline event handlers');
     });
 
     it('should not have inline styles for hiding elements', function() {
