@@ -7,16 +7,17 @@
   "scripts": {
     "lint": "eslint .",
     "format": "prettier --write index.html",
-    "test": "mocha test/index.test.js",
+    "test": "mocha \"test/**/*.test.js\"",
     "lint:html": "html-validate index.html",
     "accessibility-check": "pa11y index.html"
   },
   "devDependencies": {
-    "eslint": "^9.0.0",
-    "globals": "^15.0.0",
+    "eslint": "^10.0.0",
+    "globals": "^17.0.0",
     "prettier": "^3.0.0",
-    "pa11y": "^7.0.0",
-    "html-validate": "^9.0.0",
-    "mocha": "^10.0.0"
+    "pa11y": "^9.0.0",
+    "html-validate": "^10.0.0",
+    "mocha": "^12.0.0",
+    "eslint-plugin-html": "^8.2.0"
   }
 }
