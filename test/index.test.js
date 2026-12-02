@@ -47,6 +47,37 @@ describe('ZeroDev LLC Store', function() {
       assert.ok(!config.GITHUB_USER.includes(' '), 'GITHUB_USER should not contain spaces');
       assert.ok(!config.GITHUB_USER.includes('/'), 'GITHUB_USER should not contain slashes');
     });
+
+    it('should not have placeholder values', function() {
+      assert.ok(!config.STRIPE_LINK.includes('REPLACE_WITH_YOUR'), 'STRIPE_LINK should not be a placeholder');
+      assert.ok(config.GITHUB_USER !== 'REPLACE_WITH_YOUR_GITHUB_USER', 'GITHUB_USER should not be a placeholder');
+    });
+  });
+
+  describe('Config Consistency', function() {
+    let config;
+    let htmlContent;
+
+    before(function() {
+      const configPath = path.join(__dirname, '..', 'config.json');
+      config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+      const htmlPath = path.join(__dirname, '..', 'index.html');
+      htmlContent = fs.readFileSync(htmlPath, 'utf8');
+    });
+
+    it('should have matching STRIPE_LINK in config.json and index.html', function() {
+      // Extract STRIPE_LINK from index.html script tag
+      const match = htmlContent.match(/window\.STRIPE_LINK\s*=\s*"([^"]+)"/);
+      assert.ok(match, 'Should find window.STRIPE_LINK in index.html');
+      assert.strictEqual(match[1], config.STRIPE_LINK, 'STRIPE_LINK in index.html should match config.json');
+    });
+
+    it('should have matching GITHUB_USER in config.json and index.html', function() {
+      // Extract GITHUB_USER from index.html script tag
+      const match = htmlContent.match(/window\.GITHUB_USER\s*=\s*"([^"]+)"/);
+      assert.ok(match, 'Should find window.GITHUB_USER in index.html');
+      assert.strictEqual(match[1], config.GITHUB_USER, 'GITHUB_USER in index.html should match config.json');
+    });
   });
 
   describe('URL Validation', function() {
@@ -428,6 +459,11 @@ describe('ZeroDev LLC Store', function() {
     it('should have CONTRIBUTING.md file', function() {
       const contributingPath = path.join(__dirname, '..', 'CONTRIBUTING.md');
       assert.ok(fs.existsSync(contributingPath), 'CONTRIBUTING.md should exist');
+    });
+
+    it('should have CNAME file', function() {
+      const cnamePath = path.join(__dirname, '..', 'CNAME');
+      assert.ok(fs.existsSync(cnamePath), 'CNAME file should exist');
     });
   });
 
