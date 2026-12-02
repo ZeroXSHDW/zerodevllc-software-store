@@ -343,25 +343,16 @@
       // Ensure buy buttons use the Stripe link from config
       document.getElementById("buy-featured").href = window.STRIPE_LINK;
 
-      /**
-       * Sanitizes user-provided content to prevent XSS attacks.
-       * GitHub API data is trusted, but we sanitize anyway for defense in depth.
-       * @param {string} str - The string to sanitize
-       * @returns {string} - Sanitized string safe for HTML insertion
-       */
-      function sanitizeHTML(str) {
-        const div = document.createElement("div");
-        div.textContent = str;
-        return div.innerHTML;
-      }
-
       async function loadRepos() {
         const el = document.getElementById("repos");
         try {
           const res = await fetch(
-            "https://api.github.com/users/" +
-              window.GITHUB_USER +
-              "/repos?per_page=100&sort=updated",
+            `https://api.github.com/users/${window.GITHUB_USER}/repos?per_page=100&sort=updated`,
+            {
+              headers: {
+                Accept: "application/vnd.github+json",
+              },
+            },
           );
           if (!res.ok) {
             throw new Error(`GitHub API error: ${res.status}`);

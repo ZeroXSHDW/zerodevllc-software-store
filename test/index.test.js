@@ -190,9 +190,12 @@ describe('ZeroDev LLC Store', function() {
       assert.ok(htmlContent.includes('createDocumentFragment'), 'Should use DocumentFragment for batch updates');
     });
 
-    it('should define sanitizeHTML function for XSS prevention', function() {
-      assert.ok(htmlContent.includes('function sanitizeHTML'), 'Should define sanitizeHTML function');
-      assert.ok(htmlContent.includes('textContent'), 'Should use textContent for sanitization');
+    it('should use textContent for XSS prevention', function() {
+      // XSS prevention: star count and descriptions use textContent, not innerHTML
+      assert.ok(htmlContent.includes('starSpan.textContent'), 'Should set starSpan.textContent');
+      assert.ok(!htmlContent.includes('starSpan.innerHTML'), 'Should not use starSpan.innerHTML');
+      // Description text uses textContent
+      assert.ok(htmlContent.includes('p.textContent = r.description'), 'Should use textContent for descriptions');
     });
 
     it('should use appendChild for building repository list', function() {
