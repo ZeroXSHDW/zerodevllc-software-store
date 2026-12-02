@@ -149,7 +149,8 @@ describe('ZeroDev LLC Store', function() {
     });
 
     it('should have a favicon link tag', function() {
-      assert.ok(htmlContent.includes('<link rel="icon"'), 'Should have favicon link tag');
+      // Favicon link may be across multiple lines due to formatting
+      assert.ok(htmlContent.includes('rel="icon"'), 'Should have favicon link tag');
     });
   });
 
