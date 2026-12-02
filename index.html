@@ -344,8 +344,9 @@
 
     <script>
       // Ensure buy buttons use the Stripe link from config
-      if (document.getElementById("buy-featured")) {
-        document.getElementById("buy-featured").href = window.STRIPE_LINK;
+      const featuredBuyBtn = document.getElementById("buy-featured");
+      if (featuredBuyBtn && window.STRIPE_LINK) {
+        featuredBuyBtn.href = window.STRIPE_LINK;
       }
 
       // Abort controller for cleanup on page unload
@@ -358,8 +359,16 @@
           return;
         }
 
-        // Create new abort controller for this fetch
+        // Validate config before making request
+        if (!window.GITHUB_USER || !window.STRIPE_LINK) {
+          console.error("Missing required configuration (GITHUB_USER or STRIPE_LINK)");
+          el.innerHTML = '<p class="note-muted">Configuration error. Please check config.</p>';
+          return;
+        }
+
+        // Create new abort controller for this fetch (with 15s timeout)
         abortController = new AbortController();
+        const timeoutSignal = AbortSignal.timeout(15000);
 
         try {
           const res = await fetch(
@@ -368,7 +377,7 @@
               headers: {
                 Accept: "application/vnd.github+json",
               },
-              signal: abortController.signal,
+              signal: AbortSignal.any([abortController.signal, timeoutSignal]),
             },
           );
           if (!res.ok) {
@@ -454,13 +463,14 @@
         }
       }
 
-      // Clean up fetch on page unload
-      window.addEventListener("unload", () => {
+      // Clean up fetch on page unload (use pagehide for better browser support)
+      window.addEventListener("pagehide", () => {
         if (abortController) {
           abortController.abort();
         }
       });
 
+      // Initial load
       loadRepos();
     </script>
   </body>

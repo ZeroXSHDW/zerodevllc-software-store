@@ -233,6 +233,33 @@ describe('ZeroDev LLC Store', function() {
     it('should provide default fallback for stargazers_count', function() {
       assert.ok(htmlContent.includes('r.stargazers_count || 0'), 'Should provide default value for stargazers_count');
     });
+
+    it('should cache DOM elements to avoid redundant queries', function() {
+      // The featured buy button is queried once and stored in a variable
+      assert.ok(htmlContent.includes('const featuredBuyBtn = document.getElementById("buy-featured")'),
+        'Should cache buy-featured element in a variable');
+    });
+
+    it('should validate required config before making API calls', function() {
+      // Should check for GITHUB_USER and STRIPE_LINK existence
+      assert.ok(htmlContent.includes('window.GITHUB_USER') && htmlContent.includes('window.STRIPE_LINK'),
+        'Should reference config variables');
+      assert.ok(htmlContent.includes('Missing required configuration') || 
+              htmlContent.includes('!window.GITHUB_USER') || 
+              htmlContent.includes('!window.STRIPE_LINK'),
+        'Should validate config before API call');
+    });
+
+    it('should use AbortSignal.timeout for fetch timeout protection', function() {
+      // Should use AbortSignal.timeout to prevent hanging requests
+      assert.ok(htmlContent.includes('AbortSignal.timeout'), 'Should use AbortSignal.timeout for fetch timeout');
+    });
+
+    it('should use pagehide event for cleanup instead of unload', function() {
+      // pagehide is more reliable than unload for aborting fetches
+      assert.ok(htmlContent.includes('pagehide'), 'Should use pagehide event listener');
+      assert.ok(!htmlContent.includes('addEventListener("unload"'), 'Should not use unload event');
+    });
   });
 
   describe('Featured Product Section', function() {
@@ -280,8 +307,7 @@ describe('ZeroDev LLC Store', function() {
     it('should dynamically set featured buy button href from config', function() {
       // The featured buy button href is set dynamically from window.STRIPE_LINK
       assert.ok(htmlContent.includes('buy-featured'), 'Should have buy button with correct ID');
-      assert.ok(htmlContent.includes('document.getElementById("buy-featured").href = window.STRIPE_LINK') ||
-              htmlContent.includes('buy-featured").href'),
+      assert.ok(htmlContent.includes('featuredBuyBtn') || htmlContent.includes('document.getElementById("buy-featured").href = window.STRIPE_LINK'),
         'Featured buy button href should be set from window.STRIPE_LINK');
     });
   });
