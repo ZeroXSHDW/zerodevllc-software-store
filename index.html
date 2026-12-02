@@ -392,7 +392,7 @@
                 ? -1
                 : b.name === featured
                   ? 1
-                  : b.stargazers_count - a.stargazers_count,
+                  : (b.stargazers_count || 0) - (a.stargazers_count || 0),
             );
           if (!list.length) {
             el.innerHTML =

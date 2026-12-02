@@ -4,7 +4,7 @@
   "description": "ZeroDev LLC software storefront",
   "private": true,
   "scripts": {
-    "lint": "echo 'Run html-validate or accessibility-check for HTML linting'",
+    "lint": "eslint .",
     "format": "prettier --write index.html",
     "test": "mocha test/index.test.js",
     "lint:html": "html-validate index.html",

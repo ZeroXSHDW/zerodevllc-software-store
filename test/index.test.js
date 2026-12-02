@@ -195,6 +195,18 @@ describe('ZeroDev LLC Store', function() {
       assert.ok(htmlContent.includes('stargazers_count'), 'Should sort by stargazers_count');
     });
 
+    it('should handle null stargazers_count in sort comparison', function() {
+      // The sort comparison uses || 0 to avoid NaN when stargazers_count is null/undefined
+      assert.ok(htmlContent.includes('stargazers_count || 0'),
+        'Should handle null/undefined stargazers_count in sort');
+    });
+
+    it('should not use unsafe stargazers_count subtraction without fallback', function() {
+      // Should not have raw subtraction without || 0 fallback
+      assert.ok(!htmlContent.match(/stargazers_count\s*-\s*stargazers_count/),
+        'Should not use unsafe stargazers_count subtraction without fallback');
+    });
+
     it('should use DOM manipulation instead of innerHTML for dynamic content', function() {
       assert.ok(htmlContent.includes('document.createElement'), 'Should use createElement for DOM nodes');
       assert.ok(htmlContent.includes('textContent'), 'Should use textContent for safe text insertion');
