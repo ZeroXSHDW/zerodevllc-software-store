@@ -4,7 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ZeroDev LLC — Software Store</title>
-    <meta name="description" content="Software by ZeroDev LLC. Mac Gaming Helper and more — built for macOS.">
+    <meta
+      name="description"
+      content="Software by ZeroDev LLC. Mac Gaming Helper and more — built for macOS."
+    >
     <meta name="theme-color" content="#05070f">
     <link rel="preconnect" href="https://raw.githubusercontent.com">
     <link rel="dns-prefetch" href="https://raw.githubusercontent.com">
@@ -341,10 +344,23 @@
 
     <script>
       // Ensure buy buttons use the Stripe link from config
-      document.getElementById("buy-featured").href = window.STRIPE_LINK;
+      if (document.getElementById("buy-featured")) {
+        document.getElementById("buy-featured").href = window.STRIPE_LINK;
+      }
+
+      // Abort controller for cleanup on page unload
+      let abortController;
 
       async function loadRepos() {
         const el = document.getElementById("repos");
+        if (!el) {
+          console.error("Repos container not found");
+          return;
+        }
+
+        // Create new abort controller for this fetch
+        abortController = new AbortController();
+
         try {
           const res = await fetch(
             `https://api.github.com/users/${window.GITHUB_USER}/repos?per_page=100&sort=updated`,
@@ -352,6 +368,7 @@
               headers: {
                 Accept: "application/vnd.github+json",
               },
+              signal: abortController.signal,
             },
           );
           if (!res.ok) {
@@ -428,10 +445,22 @@
           });
           el.appendChild(fragment);
         } catch (e) {
+          if (e.name === "AbortError") {
+            console.log("Fetch aborted");
+            return;
+          }
           el.innerHTML =
             '<p class="note-muted">Could not load repositories from GitHub.</p>';
         }
       }
+
+      // Clean up fetch on page unload
+      window.addEventListener("unload", () => {
+        if (abortController) {
+          abortController.abort();
+        }
+      });
+
       loadRepos();
     </script>
   </body>
