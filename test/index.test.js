@@ -147,6 +147,10 @@ describe('ZeroDev LLC Store', function() {
       assert.ok(htmlContent.includes('theme-color') || htmlContent.includes('icon') || htmlContent.includes('shortcut icon'), 
         'Should have theme-color or favicon');
     });
+
+    it('should have a favicon link tag', function() {
+      assert.ok(htmlContent.includes('<link rel="icon"'), 'Should have favicon link tag');
+    });
   });
 
   describe('Index.html Script Validation', function() {
@@ -275,6 +279,12 @@ describe('ZeroDev LLC Store', function() {
       // pagehide is more reliable than unload for aborting fetches
       assert.ok(htmlContent.includes('pagehide'), 'Should use pagehide event listener');
       assert.ok(!htmlContent.includes('addEventListener("unload"'), 'Should not use unload event');
+    });
+
+    it('should abort previous fetch before starting a new one', function() {
+      // Prevents memory leaks when loadRepos is called multiple times
+      assert.ok(htmlContent.includes('abortController.abort()'), 
+        'Should abort previous fetch before starting new one');
     });
   });
 

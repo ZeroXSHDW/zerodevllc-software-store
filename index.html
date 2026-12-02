@@ -11,9 +11,11 @@
     <meta name="theme-color" content="#05070f">
     <link rel="preconnect" href="https://raw.githubusercontent.com">
     <link rel="dns-prefetch" href="https://raw.githubusercontent.com">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
     <script>
       window.STRIPE_LINK = "https://buy.stripe.com/banan5WhhT7gO7Ba";
       window.GITHUB_USER = "ZeroXSHDW";
+      window.CONFIG_LOADED = true;
     </script>
     <style>
       /* Screen-reader only text for accessibility */
@@ -350,6 +352,11 @@
       let abortController;
 
       async function loadRepos() {
+        // Abort any previous fetch before starting a new one
+        if (abortController) {
+          abortController.abort();
+        }
+
         const el = document.getElementById("repos");
         if (!el) {
           console.error("Repos container not found");
