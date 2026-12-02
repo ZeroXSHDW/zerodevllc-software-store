@@ -30,6 +30,20 @@ describe('ZeroDev LLC Store', function() {
       assert.strictEqual(typeof config, 'object', 'Config should be an object');
       assert.ok(Object.keys(config).length >= 2, 'Config should have at least 2 keys');
     });
+
+    it('should have STRIPE_LINK as a valid URL', function() {
+      // Verify the Stripe link is a valid URL
+      const url = new URL(config.STRIPE_LINK);
+      assert.strictEqual(url.protocol, 'https:', 'URL should use HTTPS protocol');
+      assert.ok(url.hostname.includes('stripe.com'), 'Hostname should contain stripe.com');
+    });
+
+    it('should have GITHUB_USER that is a valid string', function() {
+      assert.strictEqual(typeof config.GITHUB_USER, 'string', 'GITHUB_USER should be a string');
+      assert.ok(config.GITHUB_USER.length > 0, 'GITHUB_USER should not be empty');
+      assert.ok(!config.GITHUB_USER.includes(' '), 'GITHUB_USER should not contain spaces');
+      assert.ok(!config.GITHUB_USER.includes('/'), 'GITHUB_USER should not contain slashes');
+    });
   });
 
   describe('URL Validation', function() {
