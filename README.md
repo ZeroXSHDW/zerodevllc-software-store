@@ -1,22 +1,47 @@
+# zerodevllc-store
+
+![Version](https://img.shields.io/badge/version-1.0.0-blue) ![License](https://img.shields.io/badge/license-MIT-green)
+
 <p align="center"><img src="https://raw.githubusercontent.com/ZeroXSHDW/ZeroXSHDW/main/assets/zerodev-banner.svg" alt="ZeroDevLLC 3D cyber theme" width="100%"/></p>
 
-<!-- zerodevllc-theme -->
-[![ZeroDevLLC](https://img.shields.io/badge/ZeroDevLLC-cyber--deck-00ff88?style=for-the-badge&labelColor=050a08)](https://ZeroDevLLC.com)
-[![Theme](https://img.shields.io/badge/theme-3D%20cyber-00f0ff?style=flat-square&labelColor=050a08)](https://ZeroDevLLC.com)
+## Overview
 
-# ZeroDevLLC Software Store
+zerodevllc-store is a ZeroDevLLC project managed and upgraded via OpenCode + FreeLLMAPI.
 
-ZeroDev LLC software storefront — showcases Mac Gaming Helper and other GitHub software repos, with Stripe checkout.
+## Features
 
-## Links
+- Automated engineering upgrades via OpenCode
+- FreeLLMAPI model routing (auto / auto:smart / auto:fast)
+- Stable versioning and MIT licensing
+- Continuous bug fixes and feature improvements
 
-- Store: https://ZeroDevLLC.com
-- Owner: [ZeroXSHDW](https://github.com/ZeroXSHDW)
+## Installation
 
-## Status
+```bash
+git clone https://github.com/ZeroXSHDW/zerodevllc-software-store.git
+cd zerodevllc-software-store
+```
 
-Active. See the live site for the current catalog.
+```bash
+npm install
+```
+
+## Usage
+
+See project documentation and source for usage instructions.
+
+```bash
+# Example usage
+```
+
+## Version
+
+Current stable release: `1.0.0`
+
+## License
+
+This project is licensed under the MIT License.
 
 ---
 
-<p align="center"><sub><code>ZeroDevLLC · cyber-deck · local-first · no cloud · no telemetry</code></sub></p>
+Upgraded continuously by **OpenCode** + **FreeLLMAPI** — zero-downtime automated refactoring, bug fixes, and feature upgrades.

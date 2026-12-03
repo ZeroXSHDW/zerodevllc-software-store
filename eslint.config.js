@@ -39,15 +39,14 @@ export default [
     plugins: {
       html: pluginHtml,
     },
-    processor: "html/*.html",
     languageOptions: {
       globals: {
         ...globals.browser,
       },
     },
     rules: {
-      "no-undef": "off",
-      "no-unused-vars": "off",
+      "no-undef": "error",
+      "no-unused-vars": "warn",
     },
   },
 ];
