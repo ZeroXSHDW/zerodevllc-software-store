@@ -530,10 +530,64 @@ describe('ZeroDev LLC Store', function() {
     it('should have dev dependencies', function() {
       assert.ok(pkg.devDependencies, 'Should have devDependencies');
       assert.ok(pkg.devDependencies.mocha, 'Should have mocha as dev dependency');
+      assert.ok(pkg.devDependencies.eslint, 'Should have eslint as dev dependency');
+      assert.ok(pkg.devDependencies.prettier, 'Should have prettier as dev dependency');
+      assert.ok(pkg.devDependencies['html-validate'], 'Should have html-validate as dev dependency');
     });
 
     it('should be marked as private', function() {
       assert.strictEqual(pkg.private, true, 'Package should be marked as private');
+    });
+
+    it('should have ES module type configured', function() {
+      assert.strictEqual(pkg.type, 'module', 'Package should be ES module type');
+    });
+
+    it('should define test:lint script for CI', function() {
+      assert.ok(pkg.scripts['test:lint'], 'Should have test:lint script for CI');
+    });
+  });
+
+  describe('CI Configuration', function() {
+    let htmlContent;
+
+    before(function() {
+      const htmlPath = path.join(__dirname, '..', 'index.html');
+      htmlContent = fs.readFileSync(htmlPath, 'utf8');
+    });
+
+    it('should have proper link attributes for security (noopener on all external links)', function() {
+      const targetBlankCount = (htmlContent.match(/target="_blank"/g) || []).length;
+      const noopenerCount = (htmlContent.match(/rel="noopener"/g) || []).length;
+      assert.strictEqual(
+        targetBlankCount,
+        noopenerCount,
+        'All links with target="_blank" should have rel="noopener"',
+      );
+    });
+
+    it('should not have inline event handlers for security', function() {
+      assert.ok(
+        !htmlContent.includes('onclick=') &&
+          !htmlContent.includes('onload=') &&
+          !htmlContent.includes('onerror='),
+        'Should not have inline event handlers',
+      );
+    });
+
+    it('should use safe fetch patterns', function() {
+      assert.ok(htmlContent.includes('AbortController'), 'Should use AbortController for fetch cancellation');
+      assert.ok(htmlContent.includes('AbortSignal.timeout'), 'Should use AbortSignal.timeout for request timeout');
+      assert.ok(htmlContent.includes('AbortSignal.any'), 'Should use AbortSignal.any to combine signals');
+    });
+
+    it('should have proper error handling for fetch failures', function() {
+      assert.ok(htmlContent.includes('res.ok'), 'Should check res.ok for HTTP response status');
+      assert.ok(htmlContent.includes('catch (e)'), 'Should handle fetch errors with try/catch');
+    });
+
+    it('should have aria-live for dynamic content updates', function() {
+      assert.ok(htmlContent.includes('aria-live="polite"'), 'Dynamic content should have aria-live for screen readers');
     });
   });
 });

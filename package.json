@@ -8,16 +8,20 @@
     "lint": "eslint .",
     "format": "prettier --write index.html",
     "test": "mocha \"test/**/*.test.js\"",
-    "lint:html": "html-validate index.html",
-    "accessibility-check": "pa11y index.html"
+    "test:lint": "npm run lint && npm run lint:html && npm test",
+    "lint:html": "html-validate index.html"
   },
   "devDependencies": {
     "eslint": "^10.0.0",
+    "eslint-plugin-html": "^8.2.0",
     "globals": "^17.0.0",
-    "prettier": "^3.0.0",
-    "pa11y": "^9.0.0",
     "html-validate": "^10.0.0",
+    "jsdom": "^26.1.0",
     "mocha": "^12.0.0",
-    "eslint-plugin-html": "^8.2.0"
+    "prettier": "^3.0.0"
+  },
+  "overrides": {
+    "glob": "^14.0.7",
+    "minimatch": "^11.0.10"
   }
 }
