@@ -35,7 +35,7 @@ export default [
     },
   },
   {
-    files: ["index.html"],
+    files: ["**/*.html"],
     plugins: {
       html: pluginHtml,
     },
