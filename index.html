@@ -345,14 +345,83 @@
     </main>
 
     <script>
-      // Ensure buy buttons use the Stripe link from config
+      // Repositories hidden from the list (this storefront repo itself)
+      const HIDDEN_REPOS = ["zerodevllc-store"];
+
+      // Ensure the featured buy button uses the Stripe link from config
       const featuredBuyBtn = document.getElementById("buy-featured");
       if (featuredBuyBtn && window.STRIPE_LINK) {
         featuredBuyBtn.href = window.STRIPE_LINK;
       }
 
-      // Abort controller for cleanup on page unload
+      // Abort controller for cleanup between loads and on page unload
       let abortController;
+
+      // Create a new-tab link with safe rel attributes
+      function createLink(className, href, text) {
+        const link = document.createElement("a");
+        link.className = className;
+        link.href = href;
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.textContent = text;
+        return link;
+      }
+
+      // Build one repository card entirely via DOM APIs (no innerHTML for content)
+      function createRepoCard(repo) {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const h3 = document.createElement("h3");
+        h3.textContent = repo.name.replace(/[-_]/g, " ");
+        card.appendChild(h3);
+
+        const p = document.createElement("p");
+        p.textContent = repo.description || "No description provided.";
+        card.appendChild(p);
+
+        // Meta line: language, star count (with fallback), optional license
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        const metaValues = [
+          repo.language,
+          `★ ${repo.stargazers_count || 0}`,
+          repo.license?.spdx_id,
+        ];
+        for (const value of metaValues) {
+          if (!value) {
+            continue;
+          }
+          const span = document.createElement("span");
+          span.textContent = value;
+          meta.appendChild(span);
+        }
+        card.appendChild(meta);
+
+        const row = document.createElement("div");
+        row.className = "row";
+        row.appendChild(createLink("btn ghost", repo.html_url, "View on GitHub"));
+        row.appendChild(
+          createLink("btn primary", window.STRIPE_LINK, "Support / Buy"),
+        );
+        card.appendChild(row);
+
+        return card;
+      }
+
+      // Featured repo first, then by star count (null-safe fallback to 0)
+      function compareRepos(repoA, repoB) {
+        if (repoA.name === "MacGamingHelper") {
+          return -1;
+        }
+        if (repoB.name === "MacGamingHelper") {
+          return 1;
+        }
+        return (
+          (repoB.stargazers_count || 0) - (repoA.stargazers_count || 0)
+        );
+      }
 
       async function loadRepos() {
         // Abort any previous fetch before starting a new one
@@ -366,7 +435,7 @@
           return;
         }
 
-        // Validate config before making request
+        // Validate config before making the request
         if (!window.GITHUB_USER || !window.STRIPE_LINK) {
           console.error("Missing required configuration (GITHUB_USER or STRIPE_LINK)");
           el.innerHTML =
@@ -374,10 +443,8 @@
           return;
         }
 
-        // Create new abort controller for this fetch (with 15s timeout)
+        // New controller per load; 15s timeout guards against hanging requests
         abortController = new AbortController();
-        const timeoutSignal = AbortSignal.timeout(15000);
-
         try {
           const res = await fetch(
             `https://api.github.com/users/${window.GITHUB_USER}/repos?per_page=100&sort=updated`,
@@ -385,80 +452,26 @@
               headers: {
                 Accept: "application/vnd.github+json",
               },
-              signal: AbortSignal.any([abortController.signal, timeoutSignal]),
+              signal: AbortSignal.any([
+                abortController.signal,
+                AbortSignal.timeout(15000),
+              ]),
             },
           );
           if (!res.ok) {
             throw new Error(`GitHub API error: ${res.status}`);
           }
           const repos = await res.json();
-          const featured = "MacGamingHelper";
           const list = repos
-            .filter((r) => !r.fork && r.name !== "zerodevllc-store")
-            .sort((a, b) =>
-              a.name === featured
-                ? -1
-                : b.name === featured
-                  ? 1
-                  : (b.stargazers_count || 0) - (a.stargazers_count || 0),
-            );
+            .filter((repo) => !repo.fork && !HIDDEN_REPOS.includes(repo.name))
+            .sort(compareRepos);
           if (!list.length) {
             el.innerHTML = '<p class="note-muted">No public repositories yet.</p>';
             return;
           }
-          // Using DocumentFragment for better performance and safer DOM manipulation
+          // Build all cards in a fragment, then paint the DOM once
           const fragment = document.createDocumentFragment();
-          list.forEach((r) => {
-            const card = document.createElement("div");
-            card.className = "card";
-
-            const h3 = document.createElement("h3");
-            h3.textContent = r.name.replace(/[-_]/g, " ");
-            card.appendChild(h3);
-
-            const p = document.createElement("p");
-            p.textContent = r.description || "No description provided.";
-            card.appendChild(p);
-
-            const meta = document.createElement("div");
-            meta.className = "meta";
-            if (r.language) {
-              const langSpan = document.createElement("span");
-              langSpan.textContent = r.language;
-              meta.appendChild(langSpan);
-            }
-            const starSpan = document.createElement("span");
-            starSpan.textContent = "★ " + (r.stargazers_count || 0);
-            meta.appendChild(starSpan);
-            if (r.license && r.license.spdx_id) {
-              const licenseSpan = document.createElement("span");
-              licenseSpan.textContent = r.license.spdx_id;
-              meta.appendChild(licenseSpan);
-            }
-            card.appendChild(meta);
-
-            const row = document.createElement("div");
-            row.className = "row";
-
-            const viewLink = document.createElement("a");
-            viewLink.className = "btn ghost";
-            viewLink.href = r.html_url;
-            viewLink.target = "_blank";
-            viewLink.rel = "noopener";
-            viewLink.textContent = "View on GitHub";
-            row.appendChild(viewLink);
-
-            const supportLink = document.createElement("a");
-            supportLink.className = "btn primary";
-            supportLink.href = window.STRIPE_LINK;
-            supportLink.target = "_blank";
-            supportLink.rel = "noopener";
-            supportLink.textContent = "Support / Buy";
-            row.appendChild(supportLink);
-
-            card.appendChild(row);
-            fragment.appendChild(card);
-          });
+          list.forEach((repo) => fragment.appendChild(createRepoCard(repo)));
           el.appendChild(fragment);
         } catch (e) {
           if (e.name === "AbortError") {
@@ -470,7 +483,7 @@
         }
       }
 
-      // Clean up fetch on page unload (use pagehide for better browser support)
+      // Stop in-flight fetches when the page is hidden (pagehide beats unload)
       window.addEventListener("pagehide", () => {
         if (abortController) {
           abortController.abort();

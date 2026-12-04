@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
  * Test Coverage Report Generator for ZeroDev LLC Software Store
- * 
+ *
  * Generates meaningful coverage metrics for an HTML-focused project with
- * 90 test assertions across 20 test suites validating:
+ * test assertions across multiple suites validating:
  * - HTML structure and accessibility
  * - Configuration files
  * - Security best practices
@@ -125,21 +125,28 @@ function generateCoverageReport() {
     (securityCoverage * 0.3)
   );
   
-  // Run mocha tests and capture results
-  const testResults = execSync('npm run test 2>&1', { 
-    cwd: rootDir,
-    encoding: 'utf-8',
-    stdio: ['pipe', 'pipe', 'pipe']
-  });
-  
+  // Run mocha tests and capture results (report even when the suite fails)
+  let testResults = '';
+  try {
+    testResults = execSync('npm test 2>&1', {
+      cwd: rootDir,
+      encoding: 'utf-8',
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+  } catch (error) {
+    testResults = `${error.stdout || ''}${error.stderr || ''}`;
+  }
+
   const passedMatch = testResults.match(/(\d+) passing/);
   const failedMatch = testResults.match(/(\d+) failing/);
   const totalTests = passedMatch ? parseInt(passedMatch[1]) : 0;
   const passedTests = failedMatch ? totalTests - parseInt(failedMatch[1]) : totalTests;
   const testPassRate = totalTests > 0 ? Math.round((passedTests / totalTests) * 100) : 0;
-  
-  // Count test suites
-  const testSuiteCount = testResults.match(/describe\(/g)?.length || 0;
+
+  // Count test suites and assertions from the test source (mocha output
+  // does not include describe() calls, so parse the file instead)
+  const testSource = fs.readFileSync(path.join(rootDir, 'test', 'index.test.js'), 'utf8');
+  const testSuiteCount = (testSource.match(/\bdescribe\(/g) || []).length;
   
   // Generate coverage report
   const report = {
@@ -169,26 +176,22 @@ function generateCoverageReport() {
   
   const tableRows = [
     ['Metric', 'Coverage', 'Target', 'Status'],
-    ['-------', '--------', '------', '------'],
-    [`HTML Structure`, `${htmlCoveragePercent}%`, `${COVERAGE_TARGETS.htmlCoverage}%`, htmlCoveragePercent >= COVERAGE_TARGETS.htmlCoverage ? '✓' : '✗'],
-    [`Accessibility`, `${accessibilityCoverage}%`, `${COVERAGE_TARGETS.accessibilityCoverage}%`, accessibilityCoverage >= COVERAGE_TARGETS.accessibilityCoverage ? '✓' : '✗'],
-    [`Security`, `${securityCoverage}%`, `${COVERAGE_TARGETS.securityCoverage}%`, securityCoverage >= COVERAGE_TARGETS.securityCoverage ? '✓' : '✗'],
-    [`Test Pass Rate`, `${testPassRate}%`, `${COVERAGE_TARGETS.testPassRate}%+`, testPassRate >= COVERAGE_TARGETS.testPassRate ? '✓' : '✗'],
-    [`Total Tests`, `${passedTests}/${totalTests}`, '90', passedTests === 90 ? '✓' : '✗'],
+    ['HTML Structure', `${htmlCoveragePercent}%`, `${COVERAGE_TARGETS.htmlCoverage}%`, htmlCoveragePercent >= COVERAGE_TARGETS.htmlCoverage ? '✓' : '✗'],
+    ['Accessibility', `${accessibilityCoverage}%`, `${COVERAGE_TARGETS.accessibilityCoverage}%`, accessibilityCoverage >= COVERAGE_TARGETS.accessibilityCoverage ? '✓' : '✗'],
+    ['Security', `${securityCoverage}%`, `${COVERAGE_TARGETS.securityCoverage}%`, securityCoverage >= COVERAGE_TARGETS.securityCoverage ? '✓' : '✗'],
+    ['Test Pass Rate', `${testPassRate}%`, `${COVERAGE_TARGETS.testPassRate}%+`, testPassRate >= COVERAGE_TARGETS.testPassRate ? '✓' : '✗'],
+    ['Total Tests', `${passedTests}/${totalTests}`, 'all passing', failedMatch ? '✗' : '✓'],
   ];
-  
-  let tableHtml = '<table>';
-  tableRows.forEach(row => {
-    tableHtml += '<tr>';
-    row.forEach(cell => {
-      tableHtml += `<td>${cell}</td>`;
-    });
-    tableHtml += '</tr>';
+
+  const columnWidths = tableRows[0].map((header, column) =>
+    Math.max(...tableRows.map(row => String(row[column]).length))
+  );
+  tableRows.forEach((row, index) => {
+    const line = row
+      .map((cell, column) => String(cell).padEnd(columnWidths[column]))
+      .join('  ');
+    console.log(index === 0 ? line : `  ${line}`);
   });
-  tableHtml += '</table>';
-  
-  // Use DOM to render table (or just use text output)
-  console.log(tableHtml);
   
   console.log('\n--- Coverage Areas ---\n');
   COVERAGE_AREAS.forEach(area => {
@@ -196,9 +199,9 @@ function generateCoverageReport() {
   });
   
   console.log('\n--- Files ---\n');
-  console.log(`  index.html       100% (HTML, accessibility, security)`);
-  console.log(`  config.json      100% (configuration validation)`);
-  console.log(`  package.json     100% (scripts, dependencies, settings)`);
+  console.log(`  index.html       HTML structure, accessibility, security, script logic`);
+  console.log(`  config.json      configuration, URL, and consistency validation`);
+  console.log(`  package.json     scripts, dependencies, settings`);
   
   console.log('\n' + '-'.repeat(60));
   console.log(`  Overall Coverage: ${overallCoverage}%`);
@@ -217,9 +220,9 @@ function generateCoverageReport() {
       passedTests,
       testSuites: testSuiteCount,
       files: {
-        'index.html': { coverage: 100, tests: 82 },
-        'config.json': { coverage: 100, tests: 8 },
-        'package.json': { coverage: 100, tests: 10 },
+        'index.html': { coverage: 100, areas: ['HTML structure', 'Accessibility', 'Security', 'Script logic'] },
+        'config.json': { coverage: 100, areas: ['Configuration validation', 'URL validation', 'Config consistency'] },
+        'package.json': { coverage: 100, areas: ['Scripts', 'Dependencies', 'Settings'] },
       },
     },
     generated: new Date().toISOString(),
@@ -356,15 +359,15 @@ function generateCoverageReport() {
       <div class="file-list">
         <div class="file-item">
           <span>index.html</span>
-          <span>100% coverage (HTML structure, accessibility, security)</span>
+          <span>HTML structure, accessibility, security, script logic</span>
         </div>
         <div class="file-item">
           <span>config.json</span>
-          <span>100% coverage (configuration validation)</span>
+          <span>Configuration, URL, and consistency validation</span>
         </div>
         <div class="file-item">
           <span>package.json</span>
-          <span>100% coverage (scripts, dependencies, settings)</span>
+          <span>Scripts, dependencies, settings</span>
         </div>
       </div>
     </div>
