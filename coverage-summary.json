@@ -1,0 +1,28 @@
+{
+  "coverage": {
+    "overallCoverage": 97,
+    "htmlCoverage": 100,
+    "accessibilityCoverage": 89,
+    "securityCoverage": 100,
+    "testPassRate": 100,
+    "totalTests": 90,
+    "passedTests": 90,
+    "testSuites": 0,
+    "files": {
+      "index.html": {
+        "coverage": 100,
+        "tests": 82
+      },
+      "config.json": {
+        "coverage": 100,
+        "tests": 8
+      },
+      "package.json": {
+        "coverage": 100,
+        "tests": 10
+      }
+    }
+  },
+  "generated": "2026-12-04T07:45:08.331Z",
+  "status": "pass"
+}

@@ -8,10 +8,14 @@
     "lint": "eslint .",
     "format": "prettier --write index.html",
     "test": "mocha \"test/**/*.test.js\"",
+    "test:coverage": "node scripts/coverage-report.js",
+    "test:coverage:html": "npm run test:coverage:generate",
+    "test:coverage:generate": "open coverage/index.html 2>/dev/null || echo 'Run npm run test:coverage:html from browser'",
     "test:lint": "npm run lint && npm run lint:html && npm test",
     "lint:html": "html-validate index.html"
   },
   "devDependencies": {
+    "c8": "^12.0.0",
     "eslint": "^10.0.0",
     "eslint-plugin-html": "^8.2.0",
     "globals": "^17.0.0",
