@@ -83,7 +83,8 @@ function generateCoverageReport() {
     'aria-label', 
     'aria-live',
     'role="contentinfo"',
-    'role="main"',
+    // Accept the semantic <main> element (implicit main role) or an explicit role="main"
+    /<main[\s>]|role="main"/i,
     'sr-only',
     'skip-link',
     'alt=',
@@ -92,7 +93,7 @@ function generateCoverageReport() {
   
   let accessibilityCovered = 0;
   accessibilityChecks.forEach(check => {
-    if (htmlContent.toLowerCase().includes(check)) {
+    if (typeof check === 'string' ? htmlContent.toLowerCase().includes(check.toLowerCase()) : check.test(htmlContent)) {
       accessibilityCovered++;
     }
   });

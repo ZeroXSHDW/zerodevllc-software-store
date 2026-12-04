@@ -1,8 +1,8 @@
 {
   "coverage": {
-    "overallCoverage": 97,
+    "overallCoverage": 100,
     "htmlCoverage": 100,
-    "accessibilityCoverage": 89,
+    "accessibilityCoverage": 100,
     "securityCoverage": 100,
     "testPassRate": 100,
     "totalTests": 90,
@@ -23,6 +23,6 @@
       }
     }
   },
-  "generated": "2026-12-04T07:45:08.331Z",
+  "generated": "2026-12-04T18:40:55.340Z",
   "status": "pass"
 }
