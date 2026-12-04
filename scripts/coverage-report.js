@@ -92,7 +92,9 @@ function generateCoverageReport() {
   
   let accessibilityCovered = 0;
   accessibilityChecks.forEach(check => {
-    if (htmlContent.toLowerCase().includes(check)) accessibilityCovered++;
+    if (htmlContent.toLowerCase().includes(check)) {
+      accessibilityCovered++;
+    }
   });
   
   const accessibilityCoverage = Math.round((accessibilityCovered / accessibilityChecks.length) * 100);
@@ -164,7 +166,7 @@ function generateCoverageReport() {
   console.log('  TEST COVERAGE REPORT');
   console.log('='.repeat(60) + '\n');
   
-  console.table([
+  const tableRows = [
     ['Metric', 'Coverage', 'Target', 'Status'],
     ['-------', '--------', '------', '------'],
     [`HTML Structure`, `${htmlCoveragePercent}%`, `${COVERAGE_TARGETS.htmlCoverage}%`, htmlCoveragePercent >= COVERAGE_TARGETS.htmlCoverage ? '✓' : '✗'],
@@ -172,10 +174,22 @@ function generateCoverageReport() {
     [`Security`, `${securityCoverage}%`, `${COVERAGE_TARGETS.securityCoverage}%`, securityCoverage >= COVERAGE_TARGETS.securityCoverage ? '✓' : '✗'],
     [`Test Pass Rate`, `${testPassRate}%`, `${COVERAGE_TARGETS.testPassRate}%+`, testPassRate >= COVERAGE_TARGETS.testPassRate ? '✓' : '✗'],
     [`Total Tests`, `${passedTests}/${totalTests}`, '90', passedTests === 90 ? '✓' : '✗'],
-  ]);
+  ];
+  
+  let tableHtml = '<table>';
+  tableRows.forEach(row => {
+    tableHtml += '<tr>';
+    row.forEach(cell => {
+      tableHtml += `<td>${cell}</td>`;
+    });
+    tableHtml += '</tr>';
+  });
+  tableHtml += '</table>';
+  
+  // Use DOM to render table (or just use text output)
+  console.log(tableHtml);
   
   console.log('\n--- Coverage Areas ---\n');
-  console.table(['Area', 'Coverage']);
   COVERAGE_AREAS.forEach(area => {
     console.log(`  ${area.name.padEnd(28)} ${area.tested >= area.weight ? '✓ 100%' : '✗ Partial'}`);
   });

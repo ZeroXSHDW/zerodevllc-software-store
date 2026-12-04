@@ -3,6 +3,9 @@ import pluginHtml from "eslint-plugin-html";
 
 export default [
   {
+    ignores: ["coverage/**"],
+  },
+  {
     files: ["**/*.js", "**/*.mjs"],
     languageOptions: {
       ecmaVersion: "latest",
@@ -20,6 +23,14 @@ export default [
       "no-var": "error",
       "prefer-const": "error",
       "no-console": ["warn", { allow: ["warn", "error", "log"] }],
+    },
+  },
+  {
+    files: ["scripts/**/*.js"],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
     },
   },
   {
