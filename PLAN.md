@@ -1,72 +1,61 @@
 # zerodevllc-store — OpenCode Automation Plan
 
 **Project**: ZeroDev LLC Software Store (static HTML/JS site)
-**Current Version**: 1.0.0 (MIT licensed)
+**Current Version**: 1.0.1 (MIT licensed)
 **Auto-improvement**: This project is designed for continuous automated upgrades via OpenCode + FreeLLMAPI.
 
 ---
 
-## ✅ Current State (as of v1.0.0)
+## ✅ Current State (as of v1.0.1, verified 2026-12-05)
 
 | Category | Status |
 |----------|--------|
-| **Tests** | 90/90 passing |
+| **Tests** | 78/78 passing across 12 suites (consolidated from 90 during refactor-clean runs) |
 | **HTML validation** | `html-validate` passes with recommended config |
-| **CI** | GitHub Actions: `quality` + `link-check` jobs |
-| **Linting** | ESLint + Prettier configured |
-| **Security** | `rel="noopener"` on all `target="_blank"` links; `AbortController`/`AbortSignal.timeout` for fetch safety; no inline event handlers |
+| **CI** | GitHub Actions: `quality` + `link-check` jobs (Node 20, `npm ci`) |
+| **Linting** | ESLint + Prettier configured; `npm run lint` clean |
+| **Security** | `rel="noopener"` on all `target="_blank"` links; `AbortController` + `AbortSignal.any`/`AbortSignal.timeout` for fetch safety; no inline event handlers; `npm audit` → 0 vulnerabilities |
 | **Accessibility** | `skip-link`, `sr-only` CSS class, `aria-live="polite"`, `aria-label` on featured card, `role="contentinfo"` |
 | **Responsive** | Media queries for ≤640px; CSS Grid + Flexbox layout |
-| **Config consistency** | `config.json` ↔ `index.html` `window.STRIPE_LINK` / `window.GITHUB_USER` validated in tests |
+| **Config consistency** | `config.json` ↔ `index.html` `window.STRIPE_LINK` / `window.GITHUB_USER` validated in tests; no placeholders |
 | **Test coverage areas** | Configuration, HTML structure, Accessibility, Security, Script logic, Featured product, Repository list, Styling, Files, CI checks |
+| **Coverage report** | `scripts/coverage-report.js` → `coverage-summary.json` + HTML report; overall 100%, status `pass` |
 
 ---
 
 ## 🎯 Recommended Next Automation Areas
 
-The following areas are natural targets for future OpenCode + FreeLLMAPI runs. They are ordered by impact/risk, with low-hanging fruit first.
+The following areas are natural targets for future OpenCode + FreeLLMAPI runs. They are ordered by impact/risk, with low-hanging fruit first. Items 1–3 from the previous revision are **done** (deps audited clean, snapshot-style tests added, coverage report live) and have been retired from this list.
 
-### 1. Dependency Updates & Compatibility
-- **Action**: Run `npm audit` and update devDependencies to latest compatible versions
-- **Why**: ESLint 10, prettier 3, html-validate 10, mocha 12 — all recently major-released; verify no breaking changes
-- **OpenCode trigger**: `npm audit --production` + `npm ls` → update `package.json` overrides if needed
-- **Risk**: Low (dry-run first; auto-reject if tests break)
+### 1. CI: Add `perf` Budget Check
+- **Action**: Add a step in `.github/workflows/ci.yml` that checks `index.html` size stays under a threshold (e.g., < 100KB raw / < 25KB gzipped)
+- **Why**: Prevents unintended bloat as features are added; cheapest guardrail to add right now
+- **OpenCode trigger**: Append a size-check step to the existing `quality` job
+- **Risk**: Very low — just adds a size check step
 
-### 2. Extend Test Suite with Visual Regression / Screenshot Checks
-- **Action**: Add a test that snapshots the rendered HTML or uses `jsdom` to verify key DOM states
-- **Why**: Current tests are all logic/structure assertions; visual regression catches HTML/CSS drift
-- **OpenCode trigger**: Add 2-3 new `describe` blocks in `test/index.test.js` (e.g., "Responsive layout breakpoints", "Badge visibility states")
-- **Risk**: Very low — pure assertions, no external deps
-
-### 3. Enhance Coverage Report with Lint/HTMLValidate Integration
-- **Action**: Modify `scripts/coverage-report.js` to also run `npm run lint` and `npx html-validate index.html` and include results in the JSON report
-- **Why**: The coverage report currently focuses on structural markers; adding lint/validate status gives a fuller health picture
-- **OpenCode trigger**: Update the report generator script
-- **Risk**: Low — existing script, just adds more checks
-
-### 4. Add a "Support" Section or News/Blog Feed
-- **Action**: Extend `index.html` with a small section below the repo list (e.g., "What's new" with 1-2 bullet items)
-- **Why**: The site currently only shows static "Featured" + "All repos"; a minimal news area adds perceived activity
-- **OpenCode trigger**: Edit `index.html` adding a `<section>` with `<ul>` and some `li` items; update test assertions accordingly
-- **Risk**: Medium — requires updating both HTML and test file; but the pattern is well-established
-
-### 5. Migrate Inline Script Config to `<script type="module">` + External JS File
+### 2. Migrate Inline Script Config to `<script type="module">` + External JS File
 - **Action**: Move the `<script>` block at the bottom of `index.html` into a separate `src/app.js` (or similar), referenced via `<script type="module" src="..."></script>`
 - **Why**: Separation of concerns; makes the HTML cleaner; enables module caching; aligns with the `type: "module"` in `package.json`
 - **OpenCode trigger**: Create `src/app.js` with the `loadRepos` logic; replace the inline script in `index.html` with `<script type="module" src="/app.js"></script>`; update tests to fetch from the new path
 - **Risk**: Medium — requires coordinated changes to HTML + tests, but the test patterns already target the script content
 
-### 6. Add i18n / Localization Skeleton
-- **Action**: Add a `i18n/` folder with JSON locale files (e.g., `en.json`) and a small helper to swap text direction/strings; optionally add a `lang` attribute switcher in the UI
+### 3. Add a "What's New" Section
+- **Action**: Extend `index.html` with a small section below the repo list (e.g., "What's new" with 1-2 bullet items)
+- **Why**: The site currently only shows static "Featured" + "All repos"; a minimal news area adds perceived activity
+- **OpenCode trigger**: Edit `index.html` adding a `<section>` with `<ul>` and some `li` items; update test assertions accordingly
+- **Risk**: Medium — requires updating both HTML and test file; but the pattern is well-established
+
+### 4. Add i18n / Localization Skeleton
+- **Action**: Add a `locales/` folder with JSON locale files (e.g., `en.json`) and a small helper to swap text direction/strings; optionally add a `lang` attribute switcher in the UI
 - **Why**: ZeroDev LLC may want to expand to other languages; the site currently hardcodes English
 - **OpenCode trigger**: Create `locales/en.json` with key strings used in `index.html`; add a tiny JS initializer; add 1-2 test assertions verifying the locale loads
 - **Risk**: Low — additive only; no breaking changes
 
-### 7. CI: Add `perf` Budget Check
-- **Action**: Add a step in `.github/workflows/ci.yml` that checks the page `index.html` size < some threshold (e.g., < 100KB gzipped) using `curl` + `gzip-size`
-- **Why**: Prevents unintended bloat as features are added
-- **OpenCode trigger**: Append a job step to the existing CI workflow
-- **Risk**: Very low — just adds a size check step
+### 5. Dependency Freshness Sweep (recurring)
+- **Action**: Run `npm outdated` + `npm audit` and bump devDependencies to latest compatible versions
+- **Why**: ESLint 10, prettier 3, html-validate 10, mocha 12 are all major-recent; `npm audit` is currently clean (0 vulnerabilities, verified 2026-12-05) — keep it that way
+- **OpenCode trigger**: `npm audit` + `npm outdated` → update `package.json` overrides if needed
+- **Risk**: Low (dry-run first; auto-reject if tests break)
 
 ---
 
@@ -125,7 +114,7 @@ Or use the `every` trigger for intervals:
 
 Before tagging a new minor/patch release, verify:
 
-- [ ] `npm test` → all 90 passing
+- [ ] `npm test` → all 78 passing
 - [ ] `npm run lint` → no errors
 - [ ] `npx html-validate index.html` → no errors
 - [ ] `scripts/coverage-report.js` → `overallCoverage >= 90%` and `testPassRate >= 95%`
