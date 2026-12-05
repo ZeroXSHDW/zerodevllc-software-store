@@ -3,7 +3,7 @@ import pluginHtml from "eslint-plugin-html";
 
 export default [
   {
-    ignores: ["coverage/**"],
+    ignores: ["coverage/**", ".opencode/dist/**"],
   },
   {
     files: ["**/*.js", "**/*.mjs"],

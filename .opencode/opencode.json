@@ -362,12 +362,6 @@
       "agent": "e2e-runner",
       "subtask": true
     },
-    "refactor-clean": {
-      "description": "Remove dead code and consolidate duplicates",
-      "template": "{file:commands/refactor-clean.md}\n\n$ARGUMENTS",
-      "agent": "refactor-cleaner",
-      "subtask": true
-    },
     "orchestrate": {
       "description": "Orchestrate multiple agents for complex tasks",
       "template": "{file:commands/orchestrate.md}\n\n$ARGUMENTS",
