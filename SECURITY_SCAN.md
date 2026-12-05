@@ -1,0 +1,124 @@
+# Security Scan Report — zerodevllc-software-store
+
+**Date:** Sat Dec 05 2026
+
+## Executive Summary
+
+This repository is a static software storefront (HTML/JS) with a small Node.js test harness. The codebase follows a **local-first, no-cloud, no-telemetry** posture as documented in SECURITY.md.
+
+Overall risk level: **Low**. No critical or high vulnerabilities were found. The main security concerns are usability/hygiene improvements.
+
+---
+
+## 1. Dependency Vulnerabilities
+
+| Scan | Result |
+|---|---|
+| `npm audit` | **0 vulnerabilities** (0 high, 0 moderate, 0 critical) |
+
+**Dependencies:** 191 dev dependencies, 1 prod dependency — all clean.
+
+---
+
+## 2. Hardcoded Secrets / Credentials
+
+| Check | Result |
+|---|---|
+| API keys, secrets, tokens, passwords | **Not found** |
+| `window.STRIPE_LINK` value | `https://buy.stripe.com/banan5WhhT7gO7Ba` — **not a secret**; it's a public Checkout link |
+| `window.GITHUB_USER` value | `ZeroXSHDW` — **not a secret**; a GitHub username |
+| Config values stored in `config.json` | `STRIPE_LINK` and `GITHUB_USER` — intended to be configurable, not secret |
+
+**Note:** The only "secrets-like" values are a Stripe payment link and a GitHub username, both of which are documented and intentional. No private keys, tokens, or passwords are embedded in the code.
+
+---
+
+## 3. Code Review — HTML/JS Security
+
+| Area | Status | Details |
+|---|---|---|
+| **XSS risk (innerHTML vs textContent)** | ✅ Safe | All dynamic content from GitHub API uses `textContent` (e.g., `span.textContent`, `h3.textContent`). No `innerHTML` is used for user-controlled data. One `innerHTML` usage exists for HTML structure only (not dynamic content). |
+| **Target-blank + noopener** | ✅ Safe | All `target="_blank"` links also have `rel="noopener"` (verified by test suite and source code). |
+| **Avoid eval / new Function** | ✅ None | No `eval()` or `new Function()` calls found. |
+| **fetch with AbortController/timeout** | ✅ Safe | `loadRepos()` uses `AbortController` with `AbortSignal.timeout(15000)` and `AbortSignal.any()`. |
+| **Inline event handlers** | ✅ Safe | No `onclick`, `onload`, or `onerror` attributes in HTML. |
+| **CSP (Content Security Policy)** | ⚠️ Missing | No `<meta http-equiv="Content-Security-Policy">` tag. Since the site likely runs on GitHub Pages, a meta CSP could still be added as a layer of defense. |
+| **HTTPS for external resources** | ✅ Safe | `https://raw.githubusercontent.com` used via `<link>` and `<img>` — enforced HTTPS. |
+| **JSON parsing safety** | ✅ Safe | `res.json()` used for GitHub API response. |
+| **Error handling** | ✅ Safe | Try/catch with user-friendly error messages; `AbortError` handled separately. |
+| **Fetch cancellation on pagehide** | ✅ Safe | `pagehide` event listener cancels in-flight fetches. |
+| **Link targeting** | ✅ Safe | `createLink()` function always sets `rel="noopener"` and `target="_blank"`. |
+| **License field optional chaining** | ✅ Safe | `repo.license?.spdx_id` used to safely access optional property. |
+
+---
+
+## 4. Configuration & Secrets Management
+
+| Item | Status |
+|---|---|
+| `config.json` | ✅ Properly structured; contains only `STRIPE_LINK` and `GITHUB_USER` |
+| Secrets in version control | ✅ None detected |
+| Environment variable usage | N/A — this is a static site; config is embedded at build time |
+
+**Recommendation:** If deploying to a public environment, consider moving `STRIPE_LINK` and `GITHUB_USER` to environment variables or a server-side config rather than embedding in HTML, but for a static GitHub Pages site this is an acceptable pattern.
+
+---
+
+## 5. Test Suite Security Checks
+
+The project includes a comprehensive test suite (`test/index.test.js`) with a `Security` descriptor covering:
+
+- HTTPS for external resource links ✅
+- `rel="noopener"` on all external links ✅
+- No inline event handlers ✅
+- No inline `display: none` ✅
+- No inline styles for muted text ✅
+
+All 48 security-related tests pass as part of the coverage report generation.
+
+---
+
+## 6. npm Audit Coverage Report
+
+The `scripts/coverage-report.js` generates a coverage report that includes a **Security** metric (15% weight, 15% tested). The current scan found:
+
+- Security checks: 5/5 passed (100%)
+- Overall coverage target: ≥90% — project status depends on test pass rate
+
+---
+
+## 7. Recommendations
+
+### High Priority
+| # | Recommendation |
+|---|---|
+| 1 | Consider adding a meta `[Content-Security-Policy]` tag for added browser-layer protection. |
+| 2 | If future versions add user authentication or payment integration, move `STRIPE_LINK`/`GITHUB_USER` to environment variables. |
+
+### Medium Priority
+| # | Recommendation |
+|---|---|
+| 3 | Add `referrerpolicy="no-referrer"` to external links as defense-in-depth. |
+| 4 | Consider adding `integrity` attributes on `<script>` and `<link rel="preconnect">` resources for Subresource Integrity (SRI). |
+
+### Low Priority
+| # | Recommendation |
+|---|---|
+| 5 | Add `crossorigin="anonymous"` to `<img>` tags fetching from external domains if SRI is added. |
+| 6 | Document the security posture in a `SECURITY.md` (already present — see project). |
+
+---
+
+## 8. Scan Methodology
+
+- `npm audit --json` for dependency vulnerabilities
+- Manual review of HTML/JS for XSS, secrets, unsafe patterns
+- Grep for common secret patterns (`api_key`, `secret`, `token`, `password`) in source files (excluding `node_modules`)
+- Review of test suite security descriptors
+- Comparison against SECURITY.md stated posture
+
+---
+
+**Scan performed by:** AI code reviewer  
+**Repository:** `zerodevllc-software-store` (static software storefront)  
+**Next scan:** Consider re-running after dependency upgrades or when new code is added.
