@@ -11,7 +11,8 @@
     "test:coverage": "node scripts/coverage-report.js",
     "coverage:open": "xdg-open coverage/index.html 2>/dev/null || open coverage/index.html 2>/dev/null || echo 'Open coverage/index.html in your browser'",
     "test:lint": "npm run lint && npm run lint:html && npm test",
-    "lint:html": "html-validate index.html"
+    "lint:html": "html-validate index.html",
+    "verify": "npm run test:lint && npm run test:coverage"
   },
   "devDependencies": {
     "c8": "^12.0.0",
