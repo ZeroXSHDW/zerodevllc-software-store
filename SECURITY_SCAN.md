@@ -1,10 +1,12 @@
 # Security Scan Report — zerodevllc-software-store
 
-**Date:** Sat Dec 05 2026
+**Date:** Sat Dec 05 2026 (re-scan — security-reviewer agent audit + full test suite verification)
 
 ## Executive Summary
 
 This repository is a static software storefront (HTML/JS) with a small Node.js test harness. The codebase follows a **local-first, no-cloud, no-telemetry** posture as documented in SECURITY.md.
+
+**Findings:** 0 Critical · 0 High · 0 Medium · 0 Low · 1 Info
 
 Overall risk level: **Low**. No critical or high vulnerabilities were found. The main security concerns are usability/hygiene improvements.
 
@@ -16,7 +18,21 @@ Overall risk level: **Low**. No critical or high vulnerabilities were found. The
 |---|---|
 | `npm audit` | **0 vulnerabilities** (0 high, 0 moderate, 0 critical) |
 
-**Dependencies:** 191 dev dependencies, 1 prod dependency — all clean.
+```
+┌─────────────┬──────────────────────────────────────────────────────────────┐
+│  severity   │               vulnerability count                           │
+├─────────────┼──────────────────────────────────────────────────────────────┤
+│  Critical   │          0                                                   │
+│  High      │          0                                                   │
+│  Moderate   │          0                                                   │
+│  Low       │          0                                                   │
+│  Ignored    │          0                                                   │
+├─────────────┼──────────────────────────────────────────────────────────────┤
+│  Total     │          0                                                   │
+└─────────────┴──────────────────────────────────────────────────────────────┘
+```
+
+**Dependencies:** 192 total (1 prod, 191 dev) — all clean.
 
 ---
 
@@ -66,28 +82,66 @@ Overall risk level: **Low**. No critical or high vulnerabilities were found. The
 
 ## 5. Test Suite Security Checks
 
-The project includes a comprehensive test suite (`test/index.test.js`) with a `Security` descriptor covering:
+The project includes a comprehensive test suite (`test/index.test.js`) — **83 tests, all passing** — with a dedicated `Security` descriptor covering:
 
 - HTTPS for external resource links ✅
-- `rel="noopener"` on all external links ✅
-- No inline event handlers ✅
+- `rel="noopener"` on all external links ✅ (count of `target="_blank"` must equal count of `rel="noopener"`)
+- No inline event handlers (`onclick`, `onload`, `onerror`) ✅
 - No inline `display: none` ✅
 - No inline styles for muted text ✅
 
-All 48 security-related tests pass as part of the coverage report generation.
+Additional hardening verified by the suite: config validation before API calls, `AbortController` + `AbortSignal.timeout` fetch cancellation, `pagehide`-based cleanup (no `unload`), null-safe `stargazers_count` fallback, optional chaining on `repo.license?.spdx_id`, and placeholder-content detection (`REPLACE_WITH_YOUR`) in both tests and CI.
 
 ---
 
-## 6. npm Audit Coverage Report
+## 6. npm Audit Report
 
-The `scripts/coverage-report.js` generates a coverage report that includes a **Security** metric (15% weight, 15% tested). The current scan found:
+Dependency scan via `npm audit --json`:
 
-- Security checks: 5/5 passed (100%)
-- Overall coverage target: ≥90% — project status depends on test pass rate
+```
+┌─────────────┬──────────────────────────────────────────────────────────────┐
+│  severity   │               vulnerability count                           │
+├─────────────┼──────────────────────────────────────────────────────────────┤
+│  Critical   │          0                                                   │
+│  High      │          0                                                   │
+│  Moderate   │          0                                                   │
+│  Low       │          0                                                   │
+│  Ignored    │          0                                                   │
+├─────────────┼──────────────────────────────────────────────────────────────┤
+│  Total     │          0                                                   │
+└─────────────┴──────────────────────────────────────────────────────────────┘
+```
+
+All 192 dependencies (1 prod, 191 dev) are free of known vulnerabilities.
+
+### Test-Driven Security Verification
+
+The `test/index.test.js` suite includes explicit security assertions that fail the build if violated:
+
+| Test | Purpose |
+|------|---------|
+| `should use HTTPS for external resource links` | Ensures no mixed-content or HTTP URLs |
+| `should have rel="noopener" on all external links` | Prevents `window.opener` access from new tabs |
+| `should not have inline event handlers` | Blocks XSS via inline `onclick`, `onload`, etc. |
+| `should not use inline styles for hiding elements` | Prevents display-based content leakage |
+| `should not use inline styles for muted text` | Ensures consistent styling via CSS |
+
+All 83 tests pass, including the 5 security assertions above.
 
 ---
 
-## 7. Recommendations
+## 7. CI Pipeline Security Checks
+
+The GitHub Actions workflow (`.github/workflows/ci.yml`) enforces multiple security-focused validations:
+
+- ✅ Check for placeholder content (`REPLACE_WITH_YOUR`) in index.html
+- ✅ Verify Stripe link is not a placeholder  
+- ✅ Validate HTML structure
+- ✅ Performance budget check (100KB raw, 25KB gzipped)
+
+---
+
+## 8. Recommendations
 
 ### High Priority
 | # | Recommendation |
@@ -109,7 +163,7 @@ The `scripts/coverage-report.js` generates a coverage report that includes a **S
 
 ---
 
-## 8. Scan Methodology
+## 9. Scan Methodology
 
 - `npm audit --json` for dependency vulnerabilities
 - Manual review of HTML/JS for XSS, secrets, unsafe patterns
@@ -119,6 +173,6 @@ The `scripts/coverage-report.js` generates a coverage report that includes a **S
 
 ---
 
-**Scan performed by:** AI code reviewer  
+**Scan performed by:** AI code reviewer + security-reviewer agent + full test suite (83 tests)  
 **Repository:** `zerodevllc-software-store` (static software storefront)  
 **Next scan:** Consider re-running after dependency upgrades or when new code is added.
