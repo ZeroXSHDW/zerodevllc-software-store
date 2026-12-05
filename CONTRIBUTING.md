@@ -397,6 +397,7 @@ What the user receives.
 | `code-review.md` | Review code changes |
 | `tdd.md` | TDD workflow |
 | `e2e.md` | E2E testing |
+| `refactor-clean.md` | Refactor and clean up code |
 
 ---
 

@@ -350,6 +350,12 @@
       "agent": "build-error-resolver",
       "subtask": true
     },
+    "refactor-clean": {
+      "description": "Refactor and clean up code, removing dead code and improving structure",
+      "template": "{file:commands/refactor-clean.md}\n\n$ARGUMENTS",
+      "agent": "refactor-cleaner",
+      "subtask": true
+    },
     "e2e": {
       "description": "Generate and run E2E tests with Playwright",
       "template": "{file:commands/e2e.md}\n\n$ARGUMENTS",
