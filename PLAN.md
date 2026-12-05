@@ -27,13 +27,19 @@
 
 The following areas are natural targets for future OpenCode + FreeLLMAPI runs. They are ordered by impact/risk, with low-hanging fruit first. Items 1–3 from the previous revision are **done** (deps audited clean, snapshot-style tests added, coverage report live) and have been retired from this list.
 
-### 1. CI: Add `perf` Budget Check
+### 1. CI: Add `perf` Budget Check ✅ **Done**
 - **Action**: Add a step in `.github/workflows/ci.yml` that checks `index.html` size stays under a threshold (e.g., < 100KB raw / < 25KB gzipped)
 - **Why**: Prevents unintended bloat as features are added; cheapest guardrail to add right now
 - **OpenCode trigger**: Append a size-check step to the existing `quality` job
 - **Risk**: Very low — just adds a size check step
 
 ### 2. Migrate Inline Script Config to `<script type="module">` + External JS File
+- **Action**: Move the `<script>` block at the bottom of `index.html` into a separate `src/app.js` (or similar), referenced via `<script type="module" src="..."></script>`
+- **Why**: Separation of concerns; makes the HTML cleaner; enables module caching; aligns with the `type: "module"` in `package.json`
+- **OpenCode trigger**: Create `src/app.js` with the `loadRepos` logic; replace the inline script in `index.html` with `<script type="module" src="/app.js"></script>`; update tests to fetch from the new path
+- **Risk**: Medium — requires coordinated changes to HTML + tests, but the test patterns already target the script content
+
+### 3. Add a "What's New" Section
 - **Action**: Move the `<script>` block at the bottom of `index.html` into a separate `src/app.js` (or similar), referenced via `<script type="module" src="..."></script>`
 - **Why**: Separation of concerns; makes the HTML cleaner; enables module caching; aligns with the `type: "module"` in `package.json`
 - **OpenCode trigger**: Create `src/app.js` with the `loadRepos` logic; replace the inline script in `index.html` with `<script type="module" src="/app.js"></script>`; update tests to fetch from the new path

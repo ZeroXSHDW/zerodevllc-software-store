@@ -14,6 +14,7 @@ zerodevllc-store is a ZeroDevLLC project managed and upgraded via OpenCode + Fre
 - FreeLLMAPI model routing (auto / auto:smart / auto:fast)
 - Stable versioning and MIT licensing
 - Continuous bug fixes and feature improvements
+- CI performance budget check (100KB raw / 25KB gzipped)
 
 ## Installation
 

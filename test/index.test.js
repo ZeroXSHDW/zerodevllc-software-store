@@ -413,4 +413,39 @@ describe('ZeroDev LLC Store', function() {
       assert.strictEqual(pkg.type, 'module', 'Package should be ES module type');
     });
   });
+
+  describe('CI Workflow', function() {
+    let ciYaml;
+
+    before(function() {
+      ciYaml = fs.readFileSync(path.join(rootDir, '.github/workflows/ci.yml'), 'utf8');
+    });
+
+    it('should have quality job with lint and test steps', function() {
+      assert.ok(ciYaml.includes('quality:'), 'Should have quality job');
+      assert.ok(ciYaml.includes('npm test'), 'Should run npm test');
+    });
+
+    it('should have link-check job', function() {
+      assert.ok(ciYaml.includes('link-check:'), 'Should have link-check job');
+    });
+
+    it('should have performance budget check', function() {
+      assert.ok(ciYaml.includes('Performance budget check'), 'Should have performance budget check step');
+      assert.ok(ciYaml.includes('RAW_SIZE'), 'Should track raw file size');
+      assert.ok(ciYaml.includes('GZ_SIZE'), 'Should track gzipped file size');
+      assert.ok(ciYaml.includes('100000'), 'Should have 100KB raw size threshold');
+      assert.ok(ciYaml.includes('25000'), 'Should have 25KB gzipped size threshold');
+    });
+
+    it('should validate HTML and check for placeholders', function() {
+      assert.ok(ciYaml.includes('html-validate'), 'Should run html-validate');
+      assert.ok(ciYaml.includes('REPLACE_WITH_YOUR'), 'Should check for placeholder content');
+    });
+
+    it('should use Node.js 20', function() {
+      assert.ok(ciYaml.includes('node-version'), 'Should specify Node version');
+      assert.ok(ciYaml.includes("'20'"), 'Should use Node 20');
+    });
+  });
 });

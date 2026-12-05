@@ -51,6 +51,25 @@ jobs:
           fi
           echo "Stripe link configured"
 
+      - name: Performance budget check
+        run: |
+          RAW_SIZE=$(wc -c < index.html)
+          GZ_SIZE=$(gzip -c index.html | wc -c)
+          echo "Raw size: $RAW_SIZE bytes"
+          echo "Gzipped size: $GZ_SIZE bytes"
+          
+          if [ $RAW_SIZE -gt 100000 ]; then
+            echo "ERROR: Raw file size exceeds 100KB budget ($RAW_SIZE bytes)"
+            exit 1
+          fi
+          
+          if [ $GZ_SIZE -gt 25000 ]; then
+            echo "ERROR: Gzipped file size exceeds 25KB budget ($GZ_SIZE bytes)"
+            exit 1
+          fi
+          
+          echo "Performance budget check passed"
+
       - name: Run tests
         run: npm test
 
