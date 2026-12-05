@@ -402,9 +402,7 @@
         const row = document.createElement("div");
         row.className = "row";
         row.appendChild(createLink("btn ghost", repo.html_url, "View on GitHub"));
-        row.appendChild(
-          createLink("btn primary", window.STRIPE_LINK, "Support / Buy"),
-        );
+        row.appendChild(createLink("btn primary", window.STRIPE_LINK, "Support / Buy"));
         card.appendChild(row);
 
         return card;
@@ -418,9 +416,7 @@
         if (repoB.name === "MacGamingHelper") {
           return 1;
         }
-        return (
-          (repoB.stargazers_count || 0) - (repoA.stargazers_count || 0)
-        );
+        return (repoB.stargazers_count || 0) - (repoA.stargazers_count || 0);
       }
 
       async function loadRepos() {
