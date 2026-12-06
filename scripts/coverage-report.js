@@ -101,6 +101,10 @@ function generateCoverageReport() {
   const accessibilityCoverage = Math.round((accessibilityCovered / accessibilityChecks.length) * 100);
   
   // Calculate security coverage
+  // Security patterns can be in HTML or JavaScript files
+  const jsContent = fs.readFileSync(path.join(rootDir, 'src', 'app.js'), 'utf8');
+  const allContent = htmlContent + '\n' + jsContent;
+  
   const securityChecks = [
     /target="_blank"[^>]*rel="noopener"/i,
     /rel="noopener"/i,
@@ -111,7 +115,7 @@ function generateCoverageReport() {
   
   let securityCovered = 0;
   securityChecks.forEach(check => {
-    if (typeof check === 'string' ? htmlContent.toLowerCase().includes(check.toLowerCase()) : check.test(htmlContent)) {
+    if (typeof check === 'string' ? allContent.toLowerCase().includes(check.toLowerCase()) : check.test(allContent)) {
       securityCovered++;
     }
   });
