@@ -143,119 +143,119 @@ describe('ZeroDev LLC Store', function() {
 
   describe('Script Validation', function() {
     it('should have loadRepos function defined', function() {
-      assert.ok(htmlContent.includes('async function loadRepos'), 'Should define loadRepos function');
+      assert.ok(jsContent.includes('async function loadRepos'), 'Should define loadRepos function');
     });
 
     it('should call loadRepos on page load', function() {
-      assert.ok(htmlContent.includes('loadRepos()'), 'Should call loadRepos function');
+      assert.ok(jsContent.includes('loadRepos()'), 'Should call loadRepos function');
     });
 
     it('should fetch from GitHub API', function() {
-      assert.ok(htmlContent.includes('api.github.com'), 'Should fetch from GitHub API');
+      assert.ok(jsContent.includes('api.github.com'), 'Should fetch from GitHub API');
       assert.ok(htmlContent.includes('GITHUB_USER'), 'Should use GITHUB_USER variable in API call');
     });
 
     it('should use async/await for fetch', function() {
-      assert.ok(htmlContent.includes('await fetch'), 'Should use await with fetch');
+      assert.ok(jsContent.includes('await fetch'), 'Should use await with fetch');
     });
 
     it('should check HTTP response status in fetch', function() {
-      assert.ok(htmlContent.includes('res.ok') || htmlContent.includes('!res.ok'),
+      assert.ok(jsContent.includes('res.ok') || jsContent.includes('!res.ok'),
         'Should check res.ok for HTTP response status');
     });
 
     it('should handle errors gracefully', function() {
-      assert.ok(htmlContent.includes('catch (e)'), 'Should have error handling in async function');
+      assert.ok(jsContent.includes('catch (e)'), 'Should have error handling in async function');
     });
 
     it('should use proper JSON parsing', function() {
-      assert.ok(htmlContent.includes('res.json()'), 'Should use res.json() for response parsing');
+      assert.ok(jsContent.includes('res.json()'), 'Should use res.json() for response parsing');
     });
 
     it('should handle empty repository list', function() {
-      assert.ok(htmlContent.includes('No public repositories yet'), 'Should handle empty repository list');
+      assert.ok(jsContent.includes('No public repositories yet'), 'Should handle empty repository list');
     });
 
     it('should handle fetch errors', function() {
-      assert.ok(htmlContent.includes('Could not load repositories'), 'Should provide user-friendly error message');
+      assert.ok(jsContent.includes('Could not load repositories'), 'Should provide user-friendly error message');
     });
 
     it('should filter out forks and hidden repos', function() {
-      assert.ok(htmlContent.includes('!repo.fork'), 'Should filter out fork repositories');
-      assert.ok(htmlContent.includes('HIDDEN_REPOS'), 'Should filter hidden repositories via constant');
+      assert.ok(jsContent.includes('!repo.fork'), 'Should filter out fork repositories');
+      assert.ok(jsContent.includes('HIDDEN_REPOS'), 'Should filter hidden repositories via constant');
     });
 
     it('should sort repositories by stars', function() {
-      assert.ok(htmlContent.includes('stargazers_count'), 'Should sort by stargazers_count');
+      assert.ok(jsContent.includes('stargazers_count'), 'Should sort by stargazers_count');
     });
 
     it('should handle null/undefined stargazers_count with fallback', function() {
-      assert.ok(htmlContent.includes('repo.stargazers_count || 0'),
+      assert.ok(jsContent.includes('repo.stargazers_count || 0'),
         'Should handle null/undefined stargazers_count in sort and display');
     });
 
     it('should not use unsafe stargazers_count subtraction without fallback', function() {
-      assert.ok(!htmlContent.match(/stargazers_count\s*-\s*stargazers_count/),
+      assert.ok(!jsContent.match(/stargazers_count\s*-\s*stargazers_count/),
         'Should not use unsafe stargazers_count subtraction without fallback');
     });
 
     it('should use DOM manipulation for dynamic content', function() {
-      assert.ok(htmlContent.includes('document.createElement'), 'Should use createElement for DOM nodes');
-      assert.ok(htmlContent.includes('textContent'), 'Should use textContent for safe text insertion');
+      assert.ok(jsContent.includes('document.createElement'), 'Should use createElement for DOM nodes');
+      assert.ok(jsContent.includes('textContent'), 'Should use textContent for safe text insertion');
     });
 
     it('should use DocumentFragment for efficient DOM updates', function() {
-      assert.ok(htmlContent.includes('createDocumentFragment'), 'Should use DocumentFragment for batch updates');
+      assert.ok(jsContent.includes('createDocumentFragment'), 'Should use DocumentFragment for batch updates');
     });
 
     it('should set card text via textContent', function() {
-      assert.ok(htmlContent.includes('p.textContent = repo.description ||'),
+      assert.ok(jsContent.includes('p.textContent = repo.description ||'),
         'Should use textContent for descriptions');
-      assert.ok(htmlContent.includes('span.textContent'), 'Should set meta span text via textContent');
+      assert.ok(jsContent.includes('span.textContent'), 'Should set meta span text via textContent');
     });
 
     it('should not use innerHTML for dynamic spans', function() {
-      assert.ok(!htmlContent.includes('span.innerHTML'), 'Should use textContent, not innerHTML for spans');
+      assert.ok(!jsContent.includes('span.innerHTML'), 'Should use textContent, not innerHTML for spans');
     });
 
     it('should use appendChild for building repository list', function() {
-      assert.ok(htmlContent.includes('appendChild'), 'Should use appendChild for DOM manipulation');
+      assert.ok(jsContent.includes('appendChild'), 'Should use appendChild for DOM manipulation');
     });
 
     it('should use forEach for iterating over repository list', function() {
-      assert.ok(htmlContent.includes('list.forEach'), 'Should use forEach for iteration');
+      assert.ok(jsContent.includes('list.forEach'), 'Should use forEach for iteration');
     });
 
     it('should handle null/undefined license properties safely', function() {
-      assert.ok(htmlContent.includes('repo.license?.spdx_id'), 'Should use optional chaining for license.spdx_id');
+      assert.ok(jsContent.includes('repo.license?.spdx_id'), 'Should use optional chaining for license.spdx_id');
     });
 
     it('should cache DOM elements to avoid redundant queries', function() {
-      assert.ok(htmlContent.includes('const featuredBuyBtn = document.getElementById("buy-featured")'),
+      assert.ok(jsContent.includes('const featuredBuyBtn = document.getElementById("buy-featured")'),
         'Should cache buy-featured element in a variable');
     });
 
     it('should validate required config before making API calls', function() {
-      assert.ok(htmlContent.includes('!window.GITHUB_USER') || htmlContent.includes('!window.STRIPE_LINK'),
+      assert.ok(jsContent.includes('!window.GITHUB_USER') || jsContent.includes('!window.STRIPE_LINK'),
         'Should validate config before API call');
     });
 
     it('should use safe fetch cancellation signals', function() {
-      assert.ok(htmlContent.includes('AbortController'), 'Should use AbortController for fetch cancellation');
-      assert.ok(htmlContent.includes('AbortSignal.any'), 'Should use AbortSignal.any to combine signals');
+      assert.ok(jsContent.includes('AbortController'), 'Should use AbortController for fetch cancellation');
+      assert.ok(jsContent.includes('AbortSignal.any'), 'Should use AbortSignal.any to combine signals');
     });
 
     it('should use AbortSignal.timeout for fetch timeout protection', function() {
-      assert.ok(htmlContent.includes('AbortSignal.timeout'), 'Should use AbortSignal.timeout for fetch timeout');
+      assert.ok(jsContent.includes('AbortSignal.timeout'), 'Should use AbortSignal.timeout for fetch timeout');
     });
 
     it('should use pagehide event for cleanup instead of unload', function() {
-      assert.ok(htmlContent.includes('pagehide'), 'Should use pagehide event listener');
-      assert.ok(!htmlContent.includes('addEventListener("unload"'), 'Should not use unload event');
+      assert.ok(jsContent.includes('pagehide'), 'Should use pagehide event listener');
+      assert.ok(!jsContent.includes('addEventListener("unload"'), 'Should not use unload event');
     });
 
     it('should abort previous fetch before starting a new one', function() {
-      assert.ok(htmlContent.includes('abortController.abort()'),
+      assert.ok(jsContent.includes('abortController.abort()'),
         'Should abort previous fetch before starting new one');
     });
   });
@@ -273,7 +273,7 @@ describe('ZeroDev LLC Store', function() {
     it('should have buy button with price and config-driven href', function() {
       assert.ok(htmlContent.includes('buy-featured'), 'Should have buy button with correct ID');
       assert.ok(htmlContent.includes('$4.99') || htmlContent.includes('Buy now'), 'Should have price information');
-      assert.ok(htmlContent.includes('featuredBuyBtn.href = window.STRIPE_LINK'),
+      assert.ok(jsContent.includes('featuredBuyBtn.href = window.STRIPE_LINK'),
         'Featured buy button href should be set from window.STRIPE_LINK');
     });
 
