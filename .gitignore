@@ -27,3 +27,10 @@ __pycache__/
 dist/
 build/
 .next/
+
+# Coverage reports (generated)
+coverage/
+coverage-summary.json
+
+# OpenCode plugin build output
+.opencode/dist/
