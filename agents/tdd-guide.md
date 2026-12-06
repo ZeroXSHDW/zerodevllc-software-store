@@ -199,7 +199,7 @@ test('updates user', () => {
 npm run test:coverage
 
 # View HTML report
-open coverage/lcov-report/index.html
+open coverage/index.html
 ```
 
 Required thresholds:
