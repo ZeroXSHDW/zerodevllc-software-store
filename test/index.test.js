@@ -15,11 +15,13 @@ describe('ZeroDev LLC Store', function() {
   let config;
   let pkg;
   let htmlContent;
+  let jsContent;
 
   before(function() {
     config = JSON.parse(fs.readFileSync(path.join(rootDir, 'config.json'), 'utf8'));
     pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
     htmlContent = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+    jsContent = fs.readFileSync(path.join(rootDir, 'src/app.js'), 'utf8');
   });
 
   function countMatches(pattern) {
