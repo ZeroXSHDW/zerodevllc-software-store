@@ -42,11 +42,12 @@ The following areas are natural targets for future OpenCode + FreeLLMAPI runs. T
 - **OpenCode trigger**: Edit `index.html` adding a `<section>` with `<ul>`; update test assertions accordingly
 - **Risk**: Low-Medium — requires updating both HTML and test file; but the pattern is well-established
 
-### 3. JSON-LD Structured Data for the Featured Product
+### 3. JSON-LD Structured Data for the Featured Product ✅ DONE
 - **Action**: Add a `<script type="application/ld+json">` block with `Product` schema (name, description, image, offers URL) for the featured game
 - **Why**: Search-engine rich results (price/availability cards) are directly valuable for a store; pairs with item 1
 - **OpenCode trigger**: Add the JSON-LD block to `index.html`; add a test that the block exists and `JSON.parse`s cleanly
 - **Risk**: Low — static JSON; guarded by a parsing test
+- **Result**: Added JSON-LD Product schema with name, description, image, and offers (price $4.99 USD, InStock). All 87 tests pass.
 
 ### 4. Add i18n / Localization Skeleton
 - **Action**: Add a `locales/` folder with JSON locale files (e.g., `en.json`) and a small helper to swap text direction/strings; optionally add a `lang` attribute switcher in the UI

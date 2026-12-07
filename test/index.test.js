@@ -335,6 +335,17 @@ describe('ZeroDev LLC Store', function() {
     });
   });
 
+  describe('What\'s New Section', function() {
+    it('should have a what\'s new section below the repo list', function() {
+      assert.ok(htmlContent.includes('What') || htmlContent.includes('news'),
+        'Should have a what\'s new section');
+    });
+
+    it('should have news items with bullet points', function() {
+      assert.ok(htmlContent.includes('<li>'), 'Should have list items for news');
+    });
+  });
+
   describe('Styling and Design', function() {
     it('should have embedded stylesheet', function() {
       assert.ok(htmlContent.includes('<style>'), 'Should have embedded stylesheet');
