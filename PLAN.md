@@ -29,11 +29,12 @@
 
 The following areas are natural targets for future OpenCode + FreeLLMAPI runs. They are ordered by impact/risk, with low-hanging fruit first. Retired from this revision (verified done 2026-12-06): **CI perf budget check** (present in `.github/workflows/ci.yml`) and **inline script migration to `src/app.js`** (commit `fec51c4`). Also fixed in this revision: the duplicated "What's New" entry that carried the script-migration text by mistake.
 
-### 1. SEO & Social Meta Tags
+### 1. SEO & Social Meta Tags ✅ DONE
 - **Action**: Add Open Graph tags (`og:title`, `og:description`, `og:image`, `og:url`), Twitter card meta, `<link rel="canonical">`, and `theme-color` to the `<head>` of `index.html`
 - **Why**: This is a storefront — link previews and search visibility are the cheapest high-impact win; purely additive, no behavior change
 - **OpenCode trigger**: Edit the `<head>` of `index.html`; add 1-2 test assertions that the meta tags exist (the HTML-structure test pattern is already established)
 - **Risk**: Low — additive only; no JS changes
+- **Result**: Added 4 new tests (og:title, og:description, og:image, og:url, twitter:card, twitter:title, twitter:description, canonical link). All 86 tests pass.
 
 ### 2. Add a "What's New" Section
 - **Action**: Extend `index.html` with a small section below the repo list (e.g., "What's new" with 2-3 bullet items); either static `<li>` items or a tiny `news.json` fetched by `src/app.js`

@@ -139,6 +139,23 @@ describe('ZeroDev LLC Store', function() {
       assert.ok(htmlContent.includes('rel="icon"'), 'Should have favicon link tag');
       assert.ok(htmlContent.includes('theme-color'), 'Should have theme-color meta');
     });
+
+    it('should have Open Graph meta tags for social sharing', function() {
+      assert.ok(htmlContent.includes('og:title'), 'Should have og:title meta tag');
+      assert.ok(htmlContent.includes('og:description'), 'Should have og:description meta tag');
+      assert.ok(htmlContent.includes('og:image'), 'Should have og:image meta tag');
+      assert.ok(htmlContent.includes('og:url'), 'Should have og:url meta tag');
+    });
+
+    it('should have Twitter card meta tags', function() {
+      assert.ok(htmlContent.includes('twitter:card'), 'Should have twitter:card meta tag');
+      assert.ok(htmlContent.includes('twitter:title'), 'Should have twitter:title meta tag');
+      assert.ok(htmlContent.includes('twitter:description'), 'Should have twitter:description meta tag');
+    });
+
+    it('should have canonical link tag', function() {
+      assert.ok(htmlContent.includes('rel="canonical"'), 'Should have canonical link tag');
+    });
   });
 
   describe('Script Validation', function() {
