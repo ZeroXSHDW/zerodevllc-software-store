@@ -156,6 +156,13 @@ describe('ZeroDev LLC Store', function() {
     it('should have canonical link tag', function() {
       assert.ok(htmlContent.includes('rel="canonical"'), 'Should have canonical link tag');
     });
+
+    it('should have JSON-LD structured data for featured product', function() {
+      assert.ok(htmlContent.includes('application/ld+json'), 'Should have JSON-LD script tag');
+      assert.ok(htmlContent.includes('"@context"'), 'Should have @context in JSON-LD');
+      assert.ok(htmlContent.includes('"@type"'), 'Should have @type in JSON-LD');
+      assert.ok(htmlContent.includes('"Mac Gaming Helper"'), 'Should have product name in JSON-LD');
+    });
   });
 
   describe('Script Validation', function() {
