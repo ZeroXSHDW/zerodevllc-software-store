@@ -380,6 +380,21 @@ describe('ZeroDev LLC Store', function() {
     });
   });
 
+  describe('Internationalization', function() {
+    it('should have locale file structure', function() {
+      assert.ok(fs.existsSync(path.join(rootDir, 'locales', 'en.json')),
+        'Should have locales/en.json file');
+    });
+
+    it('should have English locale strings', function() {
+      const locale = JSON.parse(fs.readFileSync(path.join(rootDir, 'locales', 'en.json'), 'utf8'));
+      assert.strictEqual(locale.appName, 'ZeroDev LLC Software Store',
+        'Should have appName in English locale');
+      assert.strictEqual(locale.copyright, '© 2026 ZeroDev LLC',
+        'Should have copyright in English locale');
+    });
+  });
+
   describe('Files Exist', function() {
     const requiredFiles = [
       'config.json',

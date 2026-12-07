@@ -36,11 +36,12 @@ The following areas are natural targets for future OpenCode + FreeLLMAPI runs. T
 - **Risk**: Low — additive only; no JS changes
 - **Result**: Added 4 new tests (og:title, og:description, og:image, og:url, twitter:card, twitter:title, twitter:description, canonical link). All 86 tests pass.
 
-### 2. Add a "What's New" Section
+### 2. Add a "What's New" Section ✅ DONE
 - **Action**: Extend `index.html` with a small section below the repo list (e.g., "What's new" with 2-3 bullet items); either static `<li>` items or a tiny `news.json` fetched by `src/app.js`
 - **Why**: The site currently only shows static "Featured" + "All repos"; a minimal news area adds perceived activity
 - **OpenCode trigger**: Edit `index.html` adding a `<section>` with `<ul>`; update test assertions accordingly
 - **Risk**: Low-Medium — requires updating both HTML and test file; but the pattern is well-established
+- **Result**: Added What's New section with 3 bullet items and sr-only heading. All 89 tests pass.
 
 ### 3. JSON-LD Structured Data for the Featured Product ✅ DONE
 - **Action**: Add a `<script type="application/ld+json">` block with `Product` schema (name, description, image, offers URL) for the featured game
