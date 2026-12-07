@@ -10,13 +10,14 @@ if (featuredBuyBtn && window.STRIPE_LINK) {
 // Abort controller for cleanup between loads and on page unload
 let abortController;
 
-// Create a new-tab link with safe rel attributes
+// Create a new-tab link with safe rel attributes and referrer policy
 function createLink(className, href, text) {
   const link = document.createElement("a");
   link.className = className;
   link.href = href;
   link.target = "_blank";
   link.rel = "noopener";
+  link.referrerPolicy = "no-referrer";
   link.textContent = text;
   return link;
 }

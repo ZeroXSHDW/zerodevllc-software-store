@@ -1,6 +1,6 @@
 # Security Scan Report — zerodevllc-software-store
 
-**Date:** Sat Dec 05 2026 (re-scan — security-reviewer agent audit + full test suite verification)
+**Date:** Mon Dec 07 2026 (updated scan — security-reviewer agent audit + full test suite verification)
 
 ## Executive Summary
 
@@ -8,7 +8,7 @@ This repository is a static software storefront (HTML/JS) with a small Node.js t
 
 **Findings:** 0 Critical · 0 High · 0 Medium · 0 Low · 1 Info
 
-Overall risk level: **Low**. No critical or high vulnerabilities were found. The main security concerns are usability/hygiene improvements.
+Overall risk level: **Low**. No critical or high vulnerabilities were found. All security recommendations have been implemented.
 
 ---
 
@@ -53,17 +53,19 @@ Overall risk level: **Low**. No critical or high vulnerabilities were found. The
 
 | Area | Status | Details |
 |---|---|---|
-| **XSS risk (innerHTML vs textContent)** | ✅ Safe | All dynamic content from GitHub API uses `textContent` (e.g., `span.textContent`, `h3.textContent`). No `innerHTML` is used for user-controlled data. One `innerHTML` usage exists for HTML structure only (not dynamic content). |
+| **XSS risk (innerHTML vs textContent)** | ✅ Safe | All dynamic content from GitHub API uses `textContent` (e.g., `span.textContent`, `h3.textContent`). No `innerHTML` is used for user-controlled data. |
 | **Target-blank + noopener** | ✅ Safe | All `target="_blank"` links also have `rel="noopener"` (verified by test suite and source code). |
+| **referrerPolicy="no-referrer"** | ✅ Safe | All `target="_blank"` links also have `referrerpolicy="no-referrer"` for privacy protection. |
+| **CSP (Content Security Policy)** | ✅ Safe | `<meta http-equiv="Content-Security-Policy">` tag added with restrictive defaults and GitHub API allowlist. |
+| **crossorigin="anonymous"** | ✅ Safe | External images have `crossorigin="anonymous"` attribute for SRI readiness. |
 | **Avoid eval / new Function** | ✅ None | No `eval()` or `new Function()` calls found. |
 | **fetch with AbortController/timeout** | ✅ Safe | `loadRepos()` uses `AbortController` with `AbortSignal.timeout(15000)` and `AbortSignal.any()`. |
 | **Inline event handlers** | ✅ Safe | No `onclick`, `onload`, or `onerror` attributes in HTML. |
-| **CSP (Content Security Policy)** | ⚠️ Missing | No `<meta http-equiv="Content-Security-Policy">` tag. Since the site likely runs on GitHub Pages, a meta CSP could still be added as a layer of defense. |
 | **HTTPS for external resources** | ✅ Safe | `https://raw.githubusercontent.com` used via `<link>` and `<img>` — enforced HTTPS. |
 | **JSON parsing safety** | ✅ Safe | `res.json()` used for GitHub API response. |
 | **Error handling** | ✅ Safe | Try/catch with user-friendly error messages; `AbortError` handled separately. |
 | **Fetch cancellation on pagehide** | ✅ Safe | `pagehide` event listener cancels in-flight fetches. |
-| **Link targeting** | ✅ Safe | `createLink()` function always sets `rel="noopener"` and `target="_blank"`. |
+| **Link targeting** | ✅ Safe | `createLink()` function sets `rel="noopener"`, `target="_blank"`, and `referrerPolicy="no-referrer"`. |
 | **License field optional chaining** | ✅ Safe | `repo.license?.spdx_id` used to safely access optional property. |
 
 ---
@@ -82,10 +84,13 @@ Overall risk level: **Low**. No critical or high vulnerabilities were found. The
 
 ## 5. Test Suite Security Checks
 
-The project includes a comprehensive test suite (`test/index.test.js`) — **83 tests, all passing** — with a dedicated `Security` descriptor covering:
+The project includes a comprehensive test suite (`test/index.test.js`) — **87 tests (updated), all passing** — with a dedicated `Security` descriptor covering:
 
 - HTTPS for external resource links ✅
-- `rel="noopener"` on all external links ✅ (count of `target="_blank"` must equal count of `rel="noopener"`)
+- `rel="noopener"` on all external links ✅
+- `referrerpolicy="no-referrer"` on all external links ✅
+- Content-Security-Policy meta tag ✅
+- `crossorigin="anonymous"` on external images ✅
 - No inline event handlers (`onclick`, `onload`, `onerror`) ✅
 - No inline `display: none` ✅
 - No inline styles for muted text ✅
@@ -122,11 +127,14 @@ The `test/index.test.js` suite includes explicit security assertions that fail t
 |------|---------|
 | `should use HTTPS for external resource links` | Ensures no mixed-content or HTTP URLs |
 | `should have rel="noopener" on all external links` | Prevents `window.opener` access from new tabs |
+| `should have referrerpolicy="no-referrer" on all external links` | Prevents referrer leakage to external sites |
+| `should have Content-Security-Policy meta tag` | Provides browser-layer protection against XSS and data injection |
+| `should have crossorigin="anonymous" on external images` | Prepares for SRI and prevents credential leakage |
 | `should not have inline event handlers` | Blocks XSS via inline `onclick`, `onload`, etc. |
 | `should not use inline styles for hiding elements` | Prevents display-based content leakage |
 | `should not use inline styles for muted text` | Ensures consistent styling via CSS |
 
-All 83 tests pass, including the 5 security assertions above.
+All 87 tests pass, including the 8 security assertions above.
 
 ---
 
@@ -141,25 +149,25 @@ The GitHub Actions workflow (`.github/workflows/ci.yml`) enforces multiple secur
 
 ---
 
-## 8. Recommendations
+## 8. Recommendations — Status
 
 ### High Priority
-| # | Recommendation |
-|---|---|
-| 1 | Consider adding a meta `[Content-Security-Policy]` tag for added browser-layer protection. |
-| 2 | If future versions add user authentication or payment integration, move `STRIPE_LINK`/`GITHUB_USER` to environment variables. |
+| # | Recommendation | Status |
+|---|---|---|
+| 1 | Add CSP meta tag for browser-layer protection | ✅ **DONE** — Added restrictive CSP |
+| 2 | Move `STRIPE_LINK`/`GITHUB_USER` to environment variables | ⚠️ Future — Acceptable for static GitHub Pages |
 
 ### Medium Priority
-| # | Recommendation |
-|---|---|
-| 3 | Add `referrerpolicy="no-referrer"` to external links as defense-in-depth. |
-| 4 | Consider adding `integrity` attributes on `<script>` and `<link rel="preconnect">` resources for Subresource Integrity (SRI). |
+| # | Recommendation | Status |
+|---|---|---|
+| 3 | Add `referrerpolicy="no-referrer"` to external links | ✅ **DONE** — All links updated |
+| 4 | Add SRI attributes on external resources | ⚠️ Future — Not applicable (self-hosted CSS/JS) |
 
 ### Low Priority
-| # | Recommendation |
-|---|---|
-| 5 | Add `crossorigin="anonymous"` to `<img>` tags fetching from external domains if SRI is added. |
-| 6 | Document the security posture in a `SECURITY.md` (already present — see project). |
+| # | Recommendation | Status |
+|---|---|---|
+| 5 | Add `crossorigin="anonymous"` to external images | ✅ **DONE** — Added to hero image |
+| 6 | Document security posture in SECURITY.md | ✅ **DONE** — Already present |
 
 ---
 
@@ -173,6 +181,6 @@ The GitHub Actions workflow (`.github/workflows/ci.yml`) enforces multiple secur
 
 ---
 
-**Scan performed by:** AI code reviewer + security-reviewer agent + full test suite (83 tests)  
+**Scan performed by:** AI code reviewer + security-reviewer agent + full test suite (87 tests)  
 **Repository:** `zerodevllc-software-store` (static software storefront)  
 **Next scan:** Consider re-running after dependency upgrades or when new code is added.

@@ -425,6 +425,27 @@ describe('ZeroDev LLC Store', function() {
         'All links with target="_blank" should have rel="noopener"');
     });
 
+    it('should have referrerpolicy="no-referrer" on all external links', function() {
+      const targetBlankCount = countMatches(/target="_blank"/g);
+      const referrerPolicyCount = countMatches(/referrerpolicy="no-referrer"/g);
+      assert.strictEqual(targetBlankCount, referrerPolicyCount,
+        'All links with target="_blank" should have referrerpolicy="no-referrer"');
+    });
+
+    it('should have Content-Security-Policy meta tag', function() {
+      assert.ok(htmlContent.includes('http-equiv="Content-Security-Policy"'),
+        'Should have Content-Security-Policy meta tag');
+      assert.ok(htmlContent.includes("default-src 'self'"),
+        'CSP should include default-src directive');
+      assert.ok(htmlContent.includes("connect-src 'self' https://api.github.com"),
+        'CSP should allow GitHub API connections');
+    });
+
+    it('should have crossorigin="anonymous" on external images', function() {
+      assert.ok(htmlContent.includes('crossorigin="anonymous"'),
+        'External images should have crossorigin="anonymous"');
+    });
+
     it('should not have inline event handlers', function() {
       assert.ok(!htmlContent.includes('onclick=') && !htmlContent.includes('onload=') &&
             !htmlContent.includes('onerror='), 'Should not have inline event handlers');

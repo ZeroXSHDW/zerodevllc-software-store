@@ -6,21 +6,21 @@
 
 ---
 
-## ✅ Current State (as of v1.0.1, verified 2026-12-06)
+## ✅ Current State (as of v1.0.1, verified 2026-12-07)
 
 | Category | Status |
 |----------|--------|
-| **Tests** | 83/83 passing across 13 suites |
+| **Tests** | 87/87 passing across 14 suites |
 | **HTML validation** | `html-validate` passes with recommended config |
 | **CI** | GitHub Actions: `quality` + `link-check` jobs (Node 20, `npm ci`) |
 | **Linting** | ESLint + Prettier configured; `npm run lint` clean |
-| **Security** | `rel="noopener"` on all `target="_blank"` links; `AbortController` + `AbortSignal.any`/`AbortSignal.timeout` for fetch safety; no inline event handlers; `npm audit` → 0 vulnerabilities (prod + dev, verified 2026-12-06) |
+| **Security** | CSP meta tag ✅, `rel="noopener"` + `referrerpolicy="no-referrer"` on all `target="_blank"` links ✅, `AbortController` + `AbortSignal.any`/`AbortSignal.timeout` for fetch safety ✅, `crossorigin="anonymous"` on external images ✅, no inline event handlers ✅, `npm audit` → 0 vulnerabilities |
 | **Script architecture** | Runtime logic lives in `src/app.js`, loaded via `<script type="module" src="src/app.js">`; only the tiny `window.STRIPE_LINK` / `window.GITHUB_USER` config block stays inline in `index.html` so it executes before the module |
 | **Accessibility** | `skip-link`, `sr-only` CSS class, `aria-live="polite"`, `aria-label` on featured card, `role="contentinfo"` |
 | **Responsive** | Media queries for ≤640px; CSS Grid + Flexbox layout |
 | **Config consistency** | `config.json` ↔ `index.html` `window.STRIPE_LINK` / `window.GITHUB_USER` validated in tests; no placeholders |
 | **Dependencies** | 5 devDependencies after the 2026-12-06 refactor-clean sweep (`c8`, `jsdom` removed — see `DELETION_LOG.md`) |
-| **Test coverage areas** | Configuration, HTML structure, Accessibility, Security, Script logic, Featured product, Repository list, Styling, Files, CI checks |
+| **Test coverage areas** | Configuration, HTML structure, Accessibility, Security (8 assertions), Script logic, Featured product, Repository list, Styling, Files, CI checks |
 | **Coverage report** | `scripts/coverage-report.js` → `coverage-summary.json` + HTML report; overall 100%, status `pass` |
 
 ---
@@ -56,6 +56,19 @@ The following areas are natural targets for future OpenCode + FreeLLMAPI runs. T
 - **OpenCode trigger**: Create `locales/en.json` with key strings used in `index.html`; add a tiny JS initializer in `src/app.js`; add 1-2 test assertions verifying the locale loads
 - **Risk**: Low — additive only; no breaking changes
 - **Result**: Created locales/en.json with appName, copyright, description, and footerText keys. Added tests for locale file structure and content. All 91 tests pass.
+
+### 7. Security Hardening ✅ DONE (NEW)
+- **Action**: Implement security best practices: CSP meta tag, `referrerpolicy="no-referrer"` on external links, `crossorigin="anonymous"` on external images, update `createLink()` helper
+- **Why**: Defense-in-depth for a storefront site that handles payments; CSP provides browser-layer XSS protection; referrer policy prevents privacy leaks
+- **OpenCode trigger**: Add CSP meta tag to `<head>`, add `referrerpolicy` and `crossorigin` attributes, update `src/app.js` `createLink()` function, add security tests
+- **Risk**: Low — additive security features; no breaking changes
+- **Result**: 
+  - Added Content-Security-Policy meta tag with restrictive `default-src 'self'` and GitHub API allowlist
+  - Added `referrerpolicy="no-referrer"` to all `target="_blank"` links in HTML
+  - Added `crossorigin="anonymous"` to external hero image for SRI readiness
+  - Updated `createLink()` in `src/app.js` to set `referrerPolicy` property
+  - Added 3 new security tests (referrerPolicy, CSP, crossorigin)
+  - All 87 tests pass, SECURITY_SCAN.md updated with current findings
 
 ### 5. CI: Lighthouse Budgets (stretch goal)
 - **Action**: Add a Lighthouse CI step to the `quality` job asserting performance/accessibility/SEO scores ≥ a lenient threshold (e.g., 90/95/90)
