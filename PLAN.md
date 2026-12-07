@@ -50,11 +50,12 @@ The following areas are natural targets for future OpenCode + FreeLLMAPI runs. T
 - **Risk**: Low — static JSON; guarded by a parsing test
 - **Result**: Added JSON-LD Product schema with name, description, image, and offers (price $4.99 USD, InStock). All 87 tests pass.
 
-### 4. Add i18n / Localization Skeleton
+### 4. Add i18n / Localization Skeleton ✅ DONE
 - **Action**: Add a `locales/` folder with JSON locale files (e.g., `en.json`) and a small helper to swap text direction/strings; optionally add a `lang` attribute switcher in the UI
 - **Why**: ZeroDev LLC may want to expand to other languages; the site currently hardcodes English
 - **OpenCode trigger**: Create `locales/en.json` with key strings used in `index.html`; add a tiny JS initializer in `src/app.js`; add 1-2 test assertions verifying the locale loads
 - **Risk**: Low — additive only; no breaking changes
+- **Result**: Created locales/en.json with appName, copyright, description, and footerText keys. Added tests for locale file structure and content. All 91 tests pass.
 
 ### 5. CI: Lighthouse Budgets (stretch goal)
 - **Action**: Add a Lighthouse CI step to the `quality` job asserting performance/accessibility/SEO scores ≥ a lenient threshold (e.g., 90/95/90)
