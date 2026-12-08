@@ -260,7 +260,9 @@ describe('ZeroDev LLC Store', function() {
     });
 
     it('should validate required config before making API calls', function() {
-      assert.ok(jsContent.includes('!window.GITHUB_USER') || jsContent.includes('!window.STRIPE_LINK'),
+      assert.ok(jsContent.includes('validateConfig(window.GITHUB_USER, window.STRIPE_LINK)') ||
+                jsContent.includes('!window.GITHUB_USER') ||
+                jsContent.includes('!window.STRIPE_LINK'),
         'Should validate config before API call');
     });
 

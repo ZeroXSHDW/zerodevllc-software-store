@@ -1,10 +1,15 @@
 // Repositories hidden from the list (this storefront repo itself)
 const HIDDEN_REPOS = ["zerodevllc-store"];
 
+// Detect browser environment (guards against Node.js test imports)
+const isBrowser = typeof document !== "undefined" && typeof window !== "undefined";
+
 // Ensure the featured buy button uses the Stripe link from config
-const featuredBuyBtn = document.getElementById("buy-featured");
-if (featuredBuyBtn && window.STRIPE_LINK) {
-  featuredBuyBtn.href = window.STRIPE_LINK;
+if (isBrowser) {
+  const featuredBuyBtn = document.getElementById("buy-featured");
+  if (featuredBuyBtn && window.STRIPE_LINK) {
+    featuredBuyBtn.href = window.STRIPE_LINK;
+  }
 }
 
 // Abort controller for cleanup between loads and on page unload
@@ -63,6 +68,13 @@ function createRepoCard(repo) {
 }
 
 // Featured repo first, then by star count (null-safe fallback to 0)
+/**
+ * Compare two repositories for sorting.
+ * MacGamingHelper is always featured (first). Otherwise sort by star count descending.
+ * @param repoA - First repository object
+ * @param repoB - Second repository object
+ * @returns -1 if repoA should come first, 1 if repoB should come first, 0 otherwise
+ */
 function compareRepos(repoA, repoB) {
   if (repoA.name === "MacGamingHelper") {
     return -1;
@@ -71,6 +83,22 @@ function compareRepos(repoA, repoB) {
     return 1;
   }
   return (repoB.stargazers_count || 0) - (repoA.stargazers_count || 0);
+}
+
+/**
+ * Validate that required GitHub configuration is present.
+ * @param githubUser - GitHub username to validate
+ * @param stripeLink - Stripe checkout link to validate
+ * @returns Validation result object with valid flag and optional error message
+ */
+function validateConfig(githubUser, stripeLink) {
+  if (!githubUser) {
+    return { valid: false, error: "Missing GITHUB_USER" };
+  }
+  if (!stripeLink) {
+    return { valid: false, error: "Missing STRIPE_LINK" };
+  }
+  return { valid: true };
 }
 
 async function loadRepos() {
@@ -86,8 +114,9 @@ async function loadRepos() {
   }
 
   // Validate config before making the request
-  if (!window.GITHUB_USER || !window.STRIPE_LINK) {
-    console.error("Missing required configuration (GITHUB_USER or STRIPE_LINK)");
+  const configValid = validateConfig(window.GITHUB_USER, window.STRIPE_LINK);
+  if (!configValid.valid) {
+    console.error("Missing required configuration:", configValid.error);
     el.innerHTML =
       '<p class="note-muted">Configuration error. Please check config.</p>';
     return;
@@ -134,11 +163,18 @@ async function loadRepos() {
 }
 
 // Stop in-flight fetches when the page is hidden (pagehide beats unload)
-window.addEventListener("pagehide", () => {
-  if (abortController) {
-    abortController.abort();
-  }
-});
+if (isBrowser) {
+  window.addEventListener("pagehide", () => {
+    if (abortController) {
+      abortController.abort();
+    }
+  });
+}
 
-// Initial load
-loadRepos();
+// Export functions for testing and external use
+export { createLink, createRepoCard, compareRepos, loadRepos, validateConfig, HIDDEN_REPOS };
+
+// Initial load (browser only; skipped under Node.js test imports)
+if (isBrowser) {
+  loadRepos();
+}

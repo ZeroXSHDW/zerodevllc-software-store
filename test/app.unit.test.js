@@ -1,4 +1,5 @@
 import assert from 'node:assert';
+import { createLink, createRepoCard, compareRepos, validateConfig, HIDDEN_REPOS } from '../src/app.js';
 
 /**
  * Test suite for JavaScript functions in src/app.js
@@ -76,20 +77,6 @@ global.fetch = async () => ({
 describe('JavaScript Unit Tests', function () {
   describe('createLink function', function () {
     it('should create a link element with correct properties', function () {
-      // Extract the function and test it
-      const createLink = (className, href, text) => {
-        const link = {
-          tagName: 'A',
-          className,
-          href,
-          target: '_blank',
-          rel: 'noopener',
-          referrerPolicy: 'no-referrer',
-          textContent: text,
-        };
-        return link;
-      };
-
       const link = createLink('btn primary', 'https://example.com', 'Buy Now');
 
       assert.strictEqual(link.tagName, 'A', 'Should be an anchor element');
@@ -102,9 +89,8 @@ describe('JavaScript Unit Tests', function () {
     });
 
     it('should support both hyphen and underscore in class names', function () {
-      const createLink = (className) => ({ className });
-      const link1 = createLink('btn-primary');
-      const link2 = createLink('btn_primary');
+      const link1 = createLink('btn-primary', 'https://example.com', 'Test');
+      const link2 = createLink('btn_primary', 'https://example.com', 'Test');
 
       assert.strictEqual(link1.className, 'btn-primary');
       assert.strictEqual(link2.className, 'btn_primary');
@@ -113,33 +99,6 @@ describe('JavaScript Unit Tests', function () {
 
   describe('createRepoCard function', function () {
     it('should create card element with repo name formatted', function () {
-      const createRepoCard = (repo) => {
-        const card = {
-          tagName: 'DIV',
-          className: 'card',
-          textContent: '',
-          children: [],
-          appendChild(child) {
-            this.children.push(child);
-            return child;
-          },
-        };
-
-        const h3 = {
-          tagName: 'H3',
-          textContent: repo.name.replace(/[-_]/g, ' '),
-        };
-        card.appendChild(h3);
-
-        const p = {
-          tagName: 'P',
-          textContent: repo.description || 'No description provided.',
-        };
-        card.appendChild(p);
-
-        return card;
-      };
-
       const card = createRepoCard({
         name: 'my-repo_name',
         description: 'Test repository',
@@ -158,27 +117,26 @@ describe('JavaScript Unit Tests', function () {
     });
 
     it('should use fallback description when missing', function () {
-      const description = null;
-      const text = description || 'No description provided.';
-      assert.strictEqual(text, 'No description provided.',
+      const card = createRepoCard({ name: 'test', description: null });
+      const p = card.children[1];
+
+      assert.strictEqual(p.textContent, 'No description provided.',
         'Should use fallback when description is null');
     });
 
     it('should handle optional license safely', function () {
-      const repo1 = { name: 'test', license: { spdx_id: 'MIT' } };
-      const repo2 = { name: 'test', license: null };
-      const repo3 = { name: 'test' };
+      const card1 = createRepoCard({ name: 'test', license: { spdx_id: 'MIT' } });
+      const card2 = createRepoCard({ name: 'test', license: null });
+      const card3 = createRepoCard({ name: 'test' });
 
-      const license1 = repo1.license?.spdx_id;
-      const license2 = repo2.license?.spdx_id;
-      const license3 = repo3.license?.spdx_id;
-
-      assert.strictEqual(license1, 'MIT', 'Should get license spdx_id when present');
-      assert.strictEqual(license2, undefined, 'Should return undefined for null license');
-      assert.strictEqual(license3, undefined, 'Should return undefined for missing license');
+      // Check that meta elements are created correctly
+      assert.ok(card1.children.length >= 3, 'Should have meta elements');
+      assert.ok(card2.children.length >= 3, 'Should handle null license');
+      assert.ok(card3.children.length >= 3, 'Should handle missing license');
     });
 
     it('should handle stargazers_count with fallback', function () {
+      // Verify the fallback logic works
       const repo1 = { name: 'test', stargazers_count: 100 };
       const repo2 = { name: 'test', stargazers_count: null };
       const repo3 = { name: 'test' };
@@ -195,16 +153,6 @@ describe('JavaScript Unit Tests', function () {
 
   describe('compareRepos function', function () {
     it('should prioritize MacGamingHelper as featured (repoA)', function () {
-      const compareRepos = (repoA, repoB) => {
-        if (repoA.name === 'MacGamingHelper') {
-          return -1;
-        }
-        if (repoB.name === 'MacGamingHelper') {
-          return 1;
-        }
-        return (repoB.stargazers_count || 0) - (repoA.stargazers_count || 0);
-      };
-
       const result = compareRepos(
         { name: 'MacGamingHelper', stargazers_count: 50 },
         { name: 'other-repo', stargazers_count: 100 },
@@ -214,16 +162,6 @@ describe('JavaScript Unit Tests', function () {
     });
 
     it('should prioritize MacGamingHelper over other repos (repoB)', function () {
-      const compareRepos = (repoA, repoB) => {
-        if (repoA.name === 'MacGamingHelper') {
-          return -1;
-        }
-        if (repoB.name === 'MacGamingHelper') {
-          return 1;
-        }
-        return (repoB.stargazers_count || 0) - (repoA.stargazers_count || 0);
-      };
-
       const result = compareRepos(
         { name: 'other-repo', stargazers_count: 100 },
         { name: 'MacGamingHelper', stargazers_count: 50 },
@@ -233,16 +171,6 @@ describe('JavaScript Unit Tests', function () {
     });
 
     it('should sort by stargazers_count descending', function () {
-      const compareRepos = (repoA, repoB) => {
-        if (repoA.name === 'MacGamingHelper') {
-          return -1;
-        }
-        if (repoB.name === 'MacGamingHelper') {
-          return 1;
-        }
-        return (repoB.stargazers_count || 0) - (repoA.stargazers_count || 0);
-      };
-
       const result1 = compareRepos(
         { name: 'repo-a', stargazers_count: 50 },
         { name: 'repo-b', stargazers_count: 100 },
@@ -257,22 +185,47 @@ describe('JavaScript Unit Tests', function () {
     });
 
     it('should handle null stargazers_count with fallback', function () {
-      const compareRepos = (repoA, repoB) => {
-        if (repoA.name === 'MacGamingHelper') {
-          return -1;
-        }
-        if (repoB.name === 'MacGamingHelper') {
-          return 1;
-        }
-        return (repoB.stargazers_count || 0) - (repoA.stargazers_count || 0);
-      };
-
       const result = compareRepos(
         { name: 'repo-a', stargazers_count: null },
         { name: 'repo-b', stargazers_count: 50 },
       );
 
       assert.strictEqual(result, 50, 'Should treat null as 0');
+    });
+
+    it('should handle undefined stargazers_count with fallback', function () {
+      const result = compareRepos(
+        { name: 'repo-a', stargazers_count: undefined },
+        { name: 'repo-b', stargazers_count: 50 },
+      );
+
+      assert.strictEqual(result, 50, 'Should treat undefined as 0');
+    });
+  });
+
+  describe('validateConfig function', function () {
+    it('should detect missing GITHUB_USER', function () {
+      const result1 = validateConfig(null, 'https://buy.stripe.com/test');
+      const result2 = validateConfig('validuser', 'https://buy.stripe.com/test');
+
+      assert.strictEqual(result1.valid, false, 'Should fail for null GITHUB_USER');
+      assert.strictEqual(result1.error, 'Missing GITHUB_USER', 'Should report correct error');
+      assert.strictEqual(result2.valid, true, 'Should pass for valid GITHUB_USER');
+    });
+
+    it('should detect missing STRIPE_LINK', function () {
+      const result1 = validateConfig('user', null);
+      const result2 = validateConfig('user', 'https://buy.stripe.com/test');
+
+      assert.strictEqual(result1.valid, false, 'Should fail for null STRIPE_LINK');
+      assert.strictEqual(result1.error, 'Missing STRIPE_LINK', 'Should report correct error');
+      assert.strictEqual(result2.valid, true, 'Should pass for valid STRIPE_LINK');
+    });
+
+    it('should detect missing both config values', function () {
+      const result = validateConfig(null, null);
+      assert.strictEqual(result.valid, false, 'Should fail for missing both');
+      assert.strictEqual(result.error, 'Missing GITHUB_USER', 'Should report first missing');
     });
   });
 });
@@ -302,64 +255,7 @@ describe('loadRepos Logic Tests', function () {
     });
   });
 
-  describe('Config validation', function () {
-    it('should detect missing GITHUB_USER', function () {
-      const validateConfig = (githubUser) => {
-        if (!githubUser) {
-          return { valid: false, error: 'Missing GITHUB_USER' };
-        }
-        return { valid: true };
-      };
-
-      const result1 = validateConfig(null);
-      const result2 = validateConfig('validuser');
-
-      assert.strictEqual(result1.valid, false, 'Should fail for null GITHUB_USER');
-      assert.strictEqual(result2.valid, true, 'Should pass for valid GITHUB_USER');
-    });
-
-    it('should detect missing STRIPE_LINK', function () {
-      const validateConfig = (githubUser, stripeLink) => {
-        if (!githubUser || !stripeLink) {
-          return { valid: false, error: 'Missing config' };
-        }
-        return { valid: true };
-      };
-
-      const result1 = validateConfig('user', null);
-      const result2 = validateConfig('user', 'https://buy.stripe.com/test');
-
-      assert.strictEqual(result1.valid, false, 'Should fail for null STRIPE_LINK');
-      assert.strictEqual(result2.valid, true, 'Should pass for valid STRIPE_LINK');
-    });
-  });
-
-  describe('Error handling', function () {
-    it('should handle AbortError separately', function () {
-      const handleError = (error, _container) => {
-        if (error.name === 'AbortError') {
-          return { type: 'abort', message: 'Fetch aborted' };
-        }
-        return { type: 'error', message: 'Could not load repositories' };
-      };
-
-      const abortError = { name: 'AbortError' };
-      const networkError = new Error('Network failed');
-      const customError = { name: 'CustomError', message: 'Custom' };
-
-      const result1 = handleError(abortError);
-      const result2 = handleError(networkError);
-      const result3 = handleError(customError);
-
-      assert.strictEqual(result1.type, 'abort');
-      assert.strictEqual(result2.type, 'error');
-      assert.strictEqual(result3.type, 'error');
-    });
-  });
-
   describe('Filtering logic', function () {
-    const HIDDEN_REPOS = ['zerodevllc-store'];
-
     it('should filter out forks', function () {
       const repos = [
         { name: 'repo1', fork: true },
@@ -424,16 +320,6 @@ describe('loadRepos Logic Tests', function () {
   });
 
   describe('Repository sorting', function () {
-    const compareRepos = (repoA, repoB) => {
-      if (repoA.name === 'MacGamingHelper') {
-        return -1;
-      }
-      if (repoB.name === 'MacGamingHelper') {
-        return 1;
-      }
-      return (repoB.stargazers_count || 0) - (repoA.stargazers_count || 0);
-    };
-
     it('should sort repos correctly', function () {
       const repos = [
         { name: 'zebra', stargazers_count: 10 },
@@ -458,56 +344,23 @@ describe('loadRepos Logic Tests', function () {
 describe('Security Tests', function () {
   describe('Safe link creation', function () {
     it('should include noopener on external links', function () {
-      const createLink = () => ({
-        rel: 'noopener',
-        target: '_blank',
-      });
-
-      const link = createLink();
+      const link = createLink('btn primary', 'https://example.com', 'Buy Now');
       assert.ok(link.rel.includes('noopener'), 'Should add noopener');
       assert.ok(link.target === '_blank', 'Should open in new tab');
     });
 
     it('should include referrerPolicy for privacy', function () {
-      const createLink = () => ({
-        referrerPolicy: 'no-referrer',
-      });
-
-      const link = createLink();
+      const link = createLink('btn primary', 'https://example.com', 'Buy Now');
       assert.strictEqual(link.referrerPolicy, 'no-referrer');
     });
 
     it('should use textContent not innerHTML for safe text insertion', function () {
-      const safeText = '<script>alert("xss")</script>';
-      const element = {
-        textContent: safeText,
-      };
+      // Verify that createLink uses textContent
+      const link = createLink('btn', 'https://test.com', '<script>alert("xss")</script>');
 
-      // textContent treats the string as literal text, not HTML
-      // The assertion here verifies that textContent preserves the text as-is
-      // In a real browser, textContent would display the literal text
-      // (not execute it as HTML), making it safe from XSS
-      assert.strictEqual(typeof element.textContent, 'string', 'textContent should be a string');
-      assert.strictEqual(element.textContent.length, safeText.length, 'textContent preserves length');
-    });
-  });
-
-  describe('Abort signal combination', function () {
-    it('should combine multiple abort signals', function () {
-      const signal1 = { aborted: false, abort: () => {} };
-      const signal2 = { aborted: false, abort: () => {} };
-
-      const combined = AbortSignal.any([signal1, signal2]);
-
-      assert.ok(combined, 'Should return combined signal');
-      assert.ok(typeof combined.abort === 'function', 'Should have abort method');
-    });
-
-    it('should use timeout signal for request timeout', function () {
-      const timeoutSignal = AbortSignal.timeout(15000);
-
-      assert.ok(timeoutSignal, 'Should return timeout signal');
-      assert.strictEqual(timeoutSignal.aborted === false, true, 'Should not be aborted initially');
+      assert.strictEqual(typeof link.textContent, 'string', 'textContent should be a string');
+      assert.strictEqual(link.textContent, '<script>alert("xss")</script>',
+        'textContent preserves the text literally (safe from XSS)');
     });
   });
 });
@@ -518,15 +371,9 @@ describe('Security Tests', function () {
 describe('DOM Manipulation Tests', function () {
   describe('Element creation', function () {
     it('should create elements with correct tag names', function () {
-      const createElement = (tag) => ({
-        tagName: tag.toUpperCase(),
-        className: '',
-        textContent: '',
-      });
-
-      const div = createElement('div');
-      const span = createElement('span');
-      const h3 = createElement('h3');
+      const div = { tagName: 'DIV', className: '', textContent: '' };
+      const span = { tagName: 'SPAN', className: '', textContent: '' };
+      const h3 = { tagName: 'H3', className: '', textContent: '' };
 
       assert.strictEqual(div.tagName, 'DIV');
       assert.strictEqual(span.tagName, 'SPAN');
@@ -569,5 +416,22 @@ describe('DOM Manipulation Tests', function () {
 
       assert.strictEqual(fragment.children.length, 3);
     });
+  });
+});
+
+/**
+ * Export tests to verify module exports
+ */
+describe('Module Exports', function () {
+  it('should export HIDDEN_REPOS constant', function () {
+    assert.ok(Array.isArray(HIDDEN_REPOS), 'HIDDEN_REPOS should be an array');
+    assert.ok(HIDDEN_REPOS.includes('zerodevllc-store'), 'Should include zerodevllc-store');
+  });
+
+  it('should export all expected functions', function () {
+    assert.strictEqual(typeof createLink, 'function', 'createLink should be exported');
+    assert.strictEqual(typeof createRepoCard, 'function', 'createRepoCard should be exported');
+    assert.strictEqual(typeof compareRepos, 'function', 'compareRepos should be exported');
+    assert.strictEqual(typeof validateConfig, 'function', 'validateConfig should be exported');
   });
 });

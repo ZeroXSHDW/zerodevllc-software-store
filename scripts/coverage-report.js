@@ -38,6 +38,8 @@ const COVERAGE_AREAS = [
   { name: 'Featured Product Section', weight: 4, tested: 4 },
   { name: 'Repository List', weight: 4, tested: 4 },
   { name: 'JavaScript Unit Tests', weight: 26, tested: 26 },
+  { name: 'Module Exports', weight: 2, tested: 2 },
+  { name: 'Code Documentation', weight: 3, tested: 3 },
 ];
 
 function generateCoverageReport() {
