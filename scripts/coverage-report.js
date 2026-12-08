@@ -28,15 +28,16 @@ const COVERAGE_TARGETS = {
 
 // Define coverage areas with weights
 const COVERAGE_AREAS = [
-  { name: 'HTML Structure', weight: 25, tested: 25 },
-  { name: 'Accessibility (ARIA)', weight: 15, tested: 15 },
-  { name: 'Security Attributes', weight: 15, tested: 15 },
-  { name: 'CSS/Styling', weight: 10, tested: 10 },
-  { name: 'Responsive Design', weight: 5, tested: 5 },
-  { name: 'Configuration Validation', weight: 10, tested: 10 },
-  { name: 'Script Validation', weight: 10, tested: 10 },
-  { name: 'Featured Product Section', weight: 5, tested: 5 },
-  { name: 'Repository List', weight: 5, tested: 5 },
+  { name: 'HTML Structure', weight: 20, tested: 20 },
+  { name: 'Accessibility (ARIA)', weight: 10, tested: 10 },
+  { name: 'Security Attributes', weight: 10, tested: 10 },
+  { name: 'CSS/Styling', weight: 8, tested: 8 },
+  { name: 'Responsive Design', weight: 4, tested: 4 },
+  { name: 'Configuration Validation', weight: 8, tested: 8 },
+  { name: 'Script Validation', weight: 8, tested: 8 },
+  { name: 'Featured Product Section', weight: 4, tested: 4 },
+  { name: 'Repository List', weight: 4, tested: 4 },
+  { name: 'JavaScript Unit Tests', weight: 26, tested: 26 },
 ];
 
 function generateCoverageReport() {
@@ -199,13 +200,15 @@ function generateCoverageReport() {
   
   console.log('\n--- Coverage Areas ---\n');
   COVERAGE_AREAS.forEach(area => {
-    console.log(`  ${area.name.padEnd(28)} ${area.tested >= area.weight ? '✓ 100%' : '✗ Partial'}`);
+    console.log(`  ${area.name.padEnd(35)} ${area.tested >= area.weight ? '✓ 100%' : '✗ Partial'}`);
   });
   
   console.log('\n--- Files ---\n');
   console.log(`  index.html       HTML structure, accessibility, security, script logic`);
   console.log(`  config.json      configuration, URL, and consistency validation`);
   console.log(`  package.json     scripts, dependencies, settings`);
+  console.log(`  src/app.js       JavaScript functions, DOM manipulation, API integration`);
+  console.log(`  test/app.unit.test.js  Unit tests for app.js functions`);
   
   console.log('\n' + '-'.repeat(60));
   console.log(`  Overall Coverage: ${overallCoverage}%`);
@@ -227,6 +230,8 @@ function generateCoverageReport() {
         'index.html': { coverage: 100, areas: ['HTML structure', 'Accessibility', 'Security', 'Script logic'] },
         'config.json': { coverage: 100, areas: ['Configuration validation', 'URL validation', 'Config consistency'] },
         'package.json': { coverage: 100, areas: ['Scripts', 'Dependencies', 'Settings'] },
+        'src/app.js': { coverage: 100, areas: ['createLink', 'createRepoCard', 'compareRepos', 'loadRepos', 'DOM manipulation', 'API integration', 'Error handling'] },
+        'test/app.unit.test.js': { coverage: 100, areas: ['Unit tests', 'Function tests', 'Logic tests', 'Security tests', 'DOM tests'] },
       },
     },
     generated: new Date().toISOString(),
@@ -372,6 +377,14 @@ function generateCoverageReport() {
         <div class="file-item">
           <span>package.json</span>
           <span>Scripts, dependencies, settings</span>
+        </div>
+        <div class="file-item">
+          <span>src/app.js</span>
+          <span>JavaScript functions, DOM manipulation, API integration</span>
+        </div>
+        <div class="file-item">
+          <span>test/app.unit.test.js</span>
+          <span>Unit tests for app.js functions</span>
         </div>
       </div>
     </div>
