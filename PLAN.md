@@ -57,30 +57,24 @@ The following areas are natural targets for future OpenCode + FreeLLMAPI runs. T
 - **Risk**: Low — additive only; no breaking changes
 - **Result**: Created locales/en.json with appName, copyright, description, and footerText keys. Added tests for locale file structure and content. All 91 tests pass.
 
-### 7. Security Hardening ✅ DONE (NEW)
-- **Action**: Implement security best practices: CSP meta tag, `referrerpolicy="no-referrer"` on external links, `crossorigin="anonymous"` on external images, update `createLink()` helper
-- **Why**: Defense-in-depth for a storefront site that handles payments; CSP provides browser-layer XSS protection; referrer policy prevents privacy leaks
-- **OpenCode trigger**: Add CSP meta tag to `<head>`, add `referrerpolicy` and `crossorigin` attributes, update `src/app.js` `createLink()` function, add security tests
-- **Risk**: Low — additive security features; no breaking changes
-- **Result**: 
-  - Added Content-Security-Policy meta tag with restrictive `default-src 'self'` and GitHub API allowlist
-  - Added `referrerpolicy="no-referrer"` to all `target="_blank"` links in HTML
-  - Added `crossorigin="anonymous"` to external hero image for SRI readiness
-  - Updated `createLink()` in `src/app.js` to set `referrerPolicy` property
-  - Added 3 new security tests (referrerPolicy, CSP, crossorigin)
-  - All 87 tests pass, SECURITY_SCAN.md updated with current findings
-
-### 5. CI: Lighthouse Budgets (stretch goal)
+### 5. **CI: Lighthouse Budgets** 🟡 **PENDING**
 - **Action**: Add a Lighthouse CI step to the `quality` job asserting performance/accessibility/SEO scores ≥ a lenient threshold (e.g., 90/95/90)
 - **Why**: Converts the site's quality claims into enforced budgets, following the perf-size-budget precedent
 - **OpenCode trigger**: Add a Lighthouse CI config + workflow step; start lenient and tighten in later runs
 - **Risk**: Medium — Lighthouse can be flaky in CI; only enable with non-blocking/lenient thresholds first
+- **Dependencies**: `lighthouse` npm package, GitHub Actions workflow access
 
 ### 6. Dependency Freshness Sweep (recurring)
 - **Action**: Run `npm outdated` + `npm audit` and bump devDependencies to latest compatible versions
 - **Why**: ESLint 10, prettier 3, html-validate 10, mocha 12 are all major-recent; `npm audit` is currently clean (0 vulnerabilities, verified 2026-12-06) — keep it that way
 - **OpenCode trigger**: `npm audit` + `npm outdated` → update `package.json` overrides if needed
 - **Risk**: Low (dry-run first; auto-reject if tests break)
+
+### 7. End-to-End Tests (stretch goal)
+- **Action**: Add Playwright or Cypress E2E tests for critical user flows (Stripe checkout, repo loading)
+- **Why**: Currently only unit/integration tests exist; E2E would catch real-user flow regressions
+- **OpenCode trigger**: Create test files in `test/` directory; add GitHub Actions E2E workflow
+- **Risk**: Medium — adds CI complexity; start with one critical flow
 
 ---
 
@@ -90,7 +84,7 @@ Each OpenCode automation run follows this pattern (as demonstrated by the git hi
 
 1. **`chore: automated improvements via opencode+freellmapi`** — general sweep
 2. **`chore: ECC /refactor-clean via opencode+freellmapi`** — ESLint/code cleanliness
-3. **`chore: test-coverage via opencode+freellmapi`** — test additions or coverage report tweaks
+3.. **`chore: test-coverage via opencode+freellmapi`** — test additions or coverage report tweaks
 4. **`chore: apply pending eslint config via OpenCode+FreeLLMAPI`** — config sync
 5. **`chore: branded README + stabilized v1.0.0 via OpenCode+FreeLLMAPI`** — release branding
 
@@ -151,4 +145,5 @@ Before tagging a new minor/patch release, verify:
 - [ ] `CHANGELOG.md` (if present) updated — this repo uses git commit messages as the change log
 
 ---
+
 *This plan is live and will be updated by future OpenCode + FreeLLMAPI automation runs.*
