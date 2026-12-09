@@ -177,9 +177,9 @@ if (isBrowser) {
  * @returns Formatted string: "name - description (stars stars)"
  */
 function formatRepoStats(repo) {
-  const name = repo.name || '';
-  const description = repo.description || 'No description provided.';
-  const stars = repo.stargazers_count || 0;
+  const name = repo.name ?? '';
+  const description = repo.description ?? 'No description provided.';
+  const stars = repo.stargazers_count ?? 0;
   return `${name} - ${description} (${stars} stars)`;
 }
 

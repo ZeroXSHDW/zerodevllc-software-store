@@ -1,0 +1,9 @@
+# Exclude OpenCode plugin infrastructure from knip analysis
+# These are not project source code - they are the plugin tools that run the project
+.opencode/
+
+# Exclude coverage directory
+coverage/
+
+# Exclude node_modules (should be ignored by default, but explicit)
+node_modules/

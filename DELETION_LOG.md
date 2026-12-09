@@ -64,6 +64,61 @@
 
 ---
 
+## [2026-12-09] Refactor Cleanup Session (Post-Restart)
+
+### Actions Taken
+
+| Action | Details |
+|--------|---------|
+| Created `.knipignore` | Excluded `.opencode/`, `coverage/`, `node_modules/` from knip analysis per recommendation |
+| Fixed `formatRepoStats` bug | Changed `||` to `??` operator to properly handle empty string descriptions (was treating `''` as falsy) |
+| Removed TDD artifact test files | Deleted `test_format.mjs` and `test_format_comprehensive.mjs` - redundant with main test suite in `test/app.unit.test.js` |
+
+### Testing Verification
+
+- ✅ All 129 tests pass (fixed 1 failing test for empty string description)
+- ✅ `npm run lint` passes with no errors
+- ✅ `npm run lint:html` (html-validate) passes
+- ✅ `npm run test:lint` (full verification suite) passes completely
+- ✅ No regressions in any test suite
+
+### Git Changes
+
+- Added `.knipignore` file
+- Fixed `src/app.js` line 180-182: `||` → `??` for nullish coalescing
+- Removed `test_format.mjs` and `test_format_comprehensive.mjs`
+
+### knip Analysis After Cleanup
+
+**Remaining flagged items (all documented false positives):**
+
+| Item | Type | Reason (Documented in DELETION_LOG) |
+|------|------|--------------------------------------|
+| `.htmlvalidate.js` | Unused file | Config file auto-detected by html-validate tool convention |
+| `xdg-open` | Unlisted binary | System binary used in `coverage:open` npm script, not a Node package |
+| `loadRepos` (src/app.js:187) | Unused export | Exported for browser runtime via `<script type="module">` in index.html |
+
+### Summary
+
+| Metric | Before | After |
+|--------|--------|-------|
+| devDependencies count | 5 | 5 |
+| Test coverage | 128 passing, 1 failing | 129 passing |
+| Lint checks | 11 errors, 5 warnings | Passing |
+| HTML validation | Passing | Passing |
+| Redundant test files | 2 | 0 |
+| knip false positives (excl. .opencode/) | 3 | 3 (unchanged, all documented) |
+
+### Lessons Learned (Updated)
+
+7. **Nullish coalescing (`??`) vs logical OR (`||`)** - Use `??` when empty strings (`''`) and zero (`0`) are valid values that should not trigger fallbacks. The `||` operator treats all falsy values (including `''`, `0`, `null`, `undefined`) as triggers for fallback, while `??` only triggers on `null`/`undefined`.
+
+8. **TDD artifact cleanup** - Temporary test files created during TDD (RED-GREEN-REFACTOR) should be removed once the feature is implemented and covered by the main test suite, to avoid lint errors and knip false positives.
+
+9. **`.knipignore` effectively excludes plugin infrastructure** - Adding `.opencode/` to `.knipignore` successfully removes 11 false positives from knip analysis, confirming lesson #5 from 2026-12-09 session.
+
+---
+
 ## [2026-12-09] Refactor Cleanup Analysis Session
 
 ### Empty Skill Directories Removed
