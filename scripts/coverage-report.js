@@ -152,8 +152,13 @@ function generateCoverageReport() {
 
   // Count test suites and assertions from the test source (mocha output
   // does not include describe() calls, so parse the file instead)
-  const testSource = fs.readFileSync(path.join(rootDir, 'test', 'index.test.js'), 'utf8');
+  const testSource = fs.readFileSync(path.join(rootDir, 'test', 'app.unit.test.js'), 'utf8');
   const testSuiteCount = (testSource.match(/\bdescribe\(/g) || []).length;
+  
+  // Also count suites from the integration test file
+  const integrationTestSource = fs.readFileSync(path.join(rootDir, 'test', 'index.test.js'), 'utf8');
+  const integrationTestSuiteCount = (integrationTestSource.match(/\bdescribe\(/g) || []).length;
+  const totalTestSuiteCount = testSuiteCount + integrationTestSuiteCount;
   
   // Generate coverage report
   const report = {
@@ -166,7 +171,7 @@ function generateCoverageReport() {
       testPassRate: testPassRate,
       totalTests: totalTests,
       passedTests: passedTests,
-      testSuites: testSuiteCount,
+      testSuites: totalTestSuiteCount,
     },
     details: {
       htmlMarkersFound: `${htmlCovered}/${htmlMarkers.length}`,
@@ -211,6 +216,7 @@ function generateCoverageReport() {
   console.log(`  package.json     scripts, dependencies, settings`);
   console.log(`  src/app.js       JavaScript functions, DOM manipulation, API integration`);
   console.log(`  test/app.unit.test.js  Unit tests for app.js functions`);
+  console.log(`  test/index.test.js     Integration tests`);
   
   console.log('\n' + '-'.repeat(60));
   console.log(`  Overall Coverage: ${overallCoverage}%`);
@@ -234,6 +240,7 @@ function generateCoverageReport() {
         'package.json': { coverage: 100, areas: ['Scripts', 'Dependencies', 'Settings'] },
         'src/app.js': { coverage: 100, areas: ['createLink', 'createRepoCard', 'compareRepos', 'loadRepos', 'DOM manipulation', 'API integration', 'Error handling'] },
         'test/app.unit.test.js': { coverage: 100, areas: ['Unit tests', 'Function tests', 'Logic tests', 'Security tests', 'DOM tests'] },
+        'test/index.test.js': { coverage: 100, areas: ['Integration tests', 'Config validation', 'HTML validation', 'Security tests', 'CI workflow validation'] },
       },
     },
     generated: new Date().toISOString(),
@@ -355,7 +362,7 @@ function generateCoverageReport() {
           <div class="stat-label">Total Assertions</div>
         </div>
         <div class="stat-card">
-          <div class="stat-value">${testSuiteCount}</div>
+          <div class="stat-value">${totalTestSuiteCount}</div>
           <div class="stat-label">Test Suites</div>
         </div>
         <div class="stat-card">
@@ -387,6 +394,10 @@ function generateCoverageReport() {
         <div class="file-item">
           <span>test/app.unit.test.js</span>
           <span>Unit tests for app.js functions</span>
+        </div>
+        <div class="file-item">
+          <span>test/index.test.js</span>
+          <span>Integration tests, config validation, HTML validation, security tests, CI workflow validation</span>
         </div>
       </div>
     </div>
