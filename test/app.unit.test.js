@@ -1,5 +1,5 @@
 import assert from 'node:assert';
-import { createLink, createRepoCard, compareRepos, validateConfig, HIDDEN_REPOS } from '../src/app.js';
+import { createLink, createRepoCard, compareRepos, validateConfig, formatRepoStats, HIDDEN_REPOS } from '../src/app.js';
 
 /**
  * Test suite for JavaScript functions in src/app.js
@@ -433,5 +433,41 @@ describe('Module Exports', function () {
     assert.strictEqual(typeof createRepoCard, 'function', 'createRepoCard should be exported');
     assert.strictEqual(typeof compareRepos, 'function', 'compareRepos should be exported');
     assert.strictEqual(typeof validateConfig, 'function', 'validateConfig should be exported');
+    assert.strictEqual(typeof formatRepoStats, 'function', 'formatRepoStats should be exported');
+  });
+});
+
+/**
+ * Tests for formatRepoStats function
+ */
+describe('formatRepoStats function', function () {
+  it('should format repo name, description, and star count', function () {
+    const repo = { name: 'my-repo', description: 'A test repo', stargazers_count: 5 };
+    const result = formatRepoStats(repo);
+    assert.strictEqual(result, 'my-repo - A test repo (5 stars)');
+  });
+
+  it('should handle missing description with fallback', function () {
+    const repo = { name: 'my-repo', stargazers_count: 10 };
+    const result = formatRepoStats(repo);
+    assert.strictEqual(result, 'my-repo - No description provided. (10 stars)');
+  });
+
+  it('should handle undefined stargazers_count with fallback to 0', function () {
+    const repo = { name: 'my-repo', description: 'A repo' };
+    const result = formatRepoStats(repo);
+    assert.strictEqual(result, 'my-repo - A repo (0 stars)');
+  });
+
+  it('should handle null stargazers_count with fallback to 0', function () {
+    const repo = { name: 'my-repo', description: 'A repo', stargazers_count: null };
+    const result = formatRepoStats(repo);
+    assert.strictEqual(result, 'my-repo - A repo (0 stars)');
+  });
+
+  it('should handle empty string description', function () {
+    const repo = { name: 'my-repo', description: '', stargazers_count: 3 };
+    const result = formatRepoStats(repo);
+    assert.strictEqual(result, 'my-repo -  (3 stars)');
   });
 });

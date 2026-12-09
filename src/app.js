@@ -171,8 +171,20 @@ if (isBrowser) {
   });
 }
 
+/**
+ * Format repository stats into a readable string.
+ * @param repo - Repository object with name, description, and stargazers_count
+ * @returns Formatted string: "name - description (stars stars)"
+ */
+function formatRepoStats(repo) {
+  const name = repo.name || '';
+  const description = repo.description || 'No description provided.';
+  const stars = repo.stargazers_count || 0;
+  return `${name} - ${description} (${stars} stars)`;
+}
+
 // Export functions for testing and external use
-export { createLink, createRepoCard, compareRepos, loadRepos, validateConfig, HIDDEN_REPOS };
+export { createLink, createRepoCard, compareRepos, loadRepos, formatRepoStats, validateConfig, HIDDEN_REPOS };
 
 // Initial load (browser only; skipped under Node.js test imports)
 if (isBrowser) {
