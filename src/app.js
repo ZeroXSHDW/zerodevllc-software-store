@@ -1,5 +1,10 @@
 // Repositories hidden from the list (this storefront repo itself)
-const HIDDEN_REPOS = ["zerodevllc-store"];
+const HIDDEN_REPOS = ["zerodevllc-store", "zerodevllc-software-store"];
+
+const DEFAULT_CONFIG = {
+  GITHUB_USER: "ZeroXSHDW",
+  STRIPE_LINK: "https://buy.stripe.com/banan5WhhT7gO7Ba",
+};
 
 // Detect browser environment (guards against Node.js test imports)
 const isBrowser = typeof document !== "undefined" && typeof window !== "undefined";
@@ -111,6 +116,28 @@ async function loadRepos() {
   if (!el) {
     console.error("Repos container not found");
     return;
+  }
+
+  // Load config.json when window config is absent, with safe defaults
+  if (isBrowser && (!window.GITHUB_USER || !window.STRIPE_LINK) && typeof fetch === "function") {
+    try {
+      const cfgRes = await fetch("./config.json", { headers: { Accept: "application/json" } });
+      if (cfgRes.ok) {
+        const cfg = await cfgRes.json();
+        window.GITHUB_USER = window.GITHUB_USER || cfg.GITHUB_USER;
+        window.STRIPE_LINK = window.STRIPE_LINK || cfg.STRIPE_LINK;
+      }
+    } catch {
+      // Fall back to defaults below
+    }
+  }
+  if (isBrowser) {
+    window.GITHUB_USER = window.GITHUB_USER || DEFAULT_CONFIG.GITHUB_USER;
+    window.STRIPE_LINK = window.STRIPE_LINK || DEFAULT_CONFIG.STRIPE_LINK;
+    const featuredBuyBtn = document.getElementById("buy-featured");
+    if (featuredBuyBtn && window.STRIPE_LINK) {
+      featuredBuyBtn.href = window.STRIPE_LINK;
+    }
   }
 
   // Validate config before making the request
