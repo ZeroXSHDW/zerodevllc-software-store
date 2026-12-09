@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 480" width="920" height="480" role="img" aria-label="Mac Gaming Helper preview">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#05070f" />
+      <stop offset="100%" stop-color="#0a1226" />
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2e86f0" />
+      <stop offset="100%" stop-color="#2ecf6a" />
+    </linearGradient>
+  </defs>
+  <rect width="920" height="480" rx="18" fill="url(#bg)" stroke="rgba(255,255,255,0.12)" />
+  <circle cx="700" cy="80" r="220" fill="rgba(46,134,240,0.14)" />
+  <circle cx="180" cy="400" r="180" fill="rgba(46,207,106,0.10)" />
+  <rect x="44" y="38" width="832" height="44" rx="10" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.09)" />
+  <circle cx="70" cy="60" r="6" fill="#ff5f57" />
+  <circle cx="92" cy="60" r="6" fill="#febc2e" />
+  <circle cx="114" cy="60" r="6" fill="#28c840" />
+  <text x="142" y="65" fill="#9aa7c0" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="14" font-weight="600">Mac Gaming Helper — Live Desk &amp; Performance Overlay</text>
+  <rect x="44" y="104" width="520" height="334" rx="14" fill="rgba(255,255,255,0.03)" stroke="rgba(46,134,240,0.35)" />
+  <rect x="210" y="170" width="188" height="118" rx="44" fill="#101a34" stroke="url(#accent)" stroke-width="2.5" />
+  <circle cx="252" cy="229" r="20" fill="#070d1d" stroke="#2e86f0" stroke-width="2" />
+  <circle cx="356" cy="229" r="20" fill="#070d1d" stroke="#2ecf6a" stroke-width="2" />
+  <rect x="284" y="202" width="40" height="24" rx="5" fill="#1a2747" stroke="rgba(255,255,255,0.18)" />
+  <text x="304" y="348" text-anchor="middle" fill="#eef2fa" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="18" font-weight="700">DualSense / DualShock 4 Ready</text>
+  <text x="304" y="376" text-anchor="middle" fill="#9aa7c0" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="13">Pad Check · Keyboard &amp; Mouse Mapping · Per-App Profiles</text>
+  <rect x="586" y="104" width="290" height="156" rx="14" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.09)" />
+  <text x="610" y="138" fill="#2ecf6a" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="12" font-weight="700" letter-spacing="1.5">REAL-TIME OVERLAY</text>
+  <text x="610" y="182" fill="#eef2fa" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="34" font-weight="800">120 FPS</text>
+  <text x="610" y="212" fill="#9aa7c0" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="13">Apple silicon · Metal telemetry · 1.2 ms input</text>
+  <rect x="586" y="282" width="290" height="156" rx="14" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.09)" />
+  <text x="610" y="316" fill="#4da3ff" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="12" font-weight="700" letter-spacing="1.5">ZERODEV LLC · MACOS 14+</text>
+  <text x="610" y="354" fill="#eef2fa" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="20" font-weight="700">Offline-Friendly Tools</text>
+  <rect x="610" y="378" width="144" height="36" rx="18" fill="url(#accent)" />
+  <text x="682" y="401" text-anchor="middle" fill="#04101f" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif" font-size="13" font-weight="800">Mac Gaming Helper</text>
+</svg>
