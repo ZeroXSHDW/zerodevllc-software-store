@@ -76,13 +76,23 @@ function createRepoCard(repo) {
  * @returns -1 if repoA should come first, 1 if repoB should come first, 0 otherwise
  */
 function compareRepos(repoA, repoB) {
-  if (repoA.name === "MacGamingHelper") {
+  const nameA = repoA && repoA.name ? String(repoA.name) : '';
+  const nameB = repoB && repoB.name ? String(repoB.name) : '';
+
+  if (nameA === "MacGamingHelper") {
     return -1;
   }
-  if (repoB.name === "MacGamingHelper") {
+  if (nameB === "MacGamingHelper") {
     return 1;
   }
-  return (repoB.stargazers_count || 0) - (repoA.stargazers_count || 0);
+
+  const starsA = repoA && repoA.stargazers_count !== undefined
+    ? Number(repoA.stargazers_count)
+    : 0;
+  const starsB = repoB && repoB.stargazers_count !== undefined
+    ? Number(repoB.stargazers_count)
+    : 0;
+  return starsB - starsA;
 }
 
 /**
@@ -92,11 +102,23 @@ function compareRepos(repoA, repoB) {
  * @returns Validation result object with valid flag and optional error message
  */
 function validateConfig(githubUser, stripeLink) {
-  if (!githubUser) {
+  if (githubUser === null) {
     return { valid: false, error: "Missing GITHUB_USER" };
   }
-  if (!stripeLink) {
+  if (typeof githubUser !== 'string') {
+    return { valid: false, error: "Missing or invalid GITHUB_USER" };
+  }
+  if (!githubUser.trim()) {
+    return { valid: false, error: "GITHUB_USER cannot be empty" };
+  }
+  if (stripeLink === null) {
     return { valid: false, error: "Missing STRIPE_LINK" };
+  }
+  if (typeof stripeLink !== 'string') {
+    return { valid: false, error: "Missing or invalid STRIPE_LINK" };
+  }
+  if (!stripeLink.startsWith('https://buy.stripe.com/')) {
+    return { valid: false, error: "STRIPE_LINK must be a Stripe checkout URL" };
   }
   return { valid: true };
 }
@@ -178,7 +200,7 @@ if (isBrowser) {
  */
 function formatRepoStats(repo) {
   const name = repo.name ?? '';
-  const description = repo.description ?? 'No description provided.';
+  const description = repo.description || 'No description provided.';
   const stars = repo.stargazers_count ?? 0;
   return `${name} - ${description} (${stars} stars)`;
 }

@@ -213,6 +213,12 @@ describe('JavaScript Unit Tests', function () {
       assert.strictEqual(result2.valid, true, 'Should pass for valid GITHUB_USER');
     });
 
+    it('should detect empty GITHUB_USER', function () {
+      const result = validateConfig('', 'https://buy.stripe.com/test');
+      assert.strictEqual(result.valid, false, 'Should fail for empty GITHUB_USER');
+      assert.strictEqual(result.error, 'GITHUB_USER cannot be empty', 'Should report empty error');
+    });
+
     it('should detect missing STRIPE_LINK', function () {
       const result1 = validateConfig('user', null);
       const result2 = validateConfig('user', 'https://buy.stripe.com/test');
@@ -220,6 +226,12 @@ describe('JavaScript Unit Tests', function () {
       assert.strictEqual(result1.valid, false, 'Should fail for null STRIPE_LINK');
       assert.strictEqual(result1.error, 'Missing STRIPE_LINK', 'Should report correct error');
       assert.strictEqual(result2.valid, true, 'Should pass for valid STRIPE_LINK');
+    });
+
+    it('should detect invalid STRIPE_LINK format', function () {
+      const result = validateConfig('user', 'not-a-url');
+      assert.strictEqual(result.valid, false, 'Should fail for invalid STRIPE_LINK format');
+      assert.strictEqual(result.error, 'STRIPE_LINK must be a Stripe checkout URL', 'Should report format error');
     });
 
     it('should detect missing both config values', function () {
@@ -465,9 +477,9 @@ describe('formatRepoStats function', function () {
     assert.strictEqual(result, 'my-repo - A repo (0 stars)');
   });
 
-  it('should handle empty string description', function () {
+  it('should handle empty string description with fallback', function () {
     const repo = { name: 'my-repo', description: '', stargazers_count: 3 };
     const result = formatRepoStats(repo);
-    assert.strictEqual(result, 'my-repo -  (3 stars)');
+    assert.strictEqual(result, 'my-repo - No description provided. (3 stars)');
   });
 });

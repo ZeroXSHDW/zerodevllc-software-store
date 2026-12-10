@@ -2,5 +2,57 @@
   "appName": "ZeroDev LLC Software Store",
   "copyright": "© 2026 ZeroDev LLC",
   "description": "Software by ZeroDev LLC. Mac Gaming Helper and more — built for macOS.",
-  "footerText": "Payments processed securely by Stripe"
+  "footerText": "Payments processed securely by Stripe",
+  "header": {
+    "brand": "ZeroDev LLC · macOS software",
+    "title": "Software that makes your Mac",
+    "titleHighlight": "play harder",
+    "subtitle": "Small, focused, offline-friendly macOS tools — built by ZeroDev LLC, sold with a simple one-time Stripe checkout."
+  },
+  "hero": {
+    "alt": "Mac Gaming Helper app - real-time performance overlay with controller mapping UI",
+    "title": "Mac Gaming Helper"
+  },
+  "featured": {
+    "badge": "Featured",
+    "name": "Mac Gaming Helper",
+    "description": "Turn a PlayStation DualSense or DualShock 4 into a first-class Mac controller — live desk, Pad Check, keyboard/mouse mapping, per-app game profiles, and a real-time performance overlay.",
+    "meta": {
+      "os": "macOS 14+",
+      "arch": "Apple silicon",
+      "license": "one-time · lifetime updates"
+    },
+    "buttons": {
+      "buy": "Buy now — $4.99",
+      "download": "Download",
+      "source": "Source"
+    }
+  },
+  "repo": {
+    "viewGitHub": "View on GitHub",
+    "supportBuy": "Support / Buy",
+    "noDescription": "No description provided."
+  },
+  "repos": {
+    "heading": "All software",
+    "loading": "Loading repositories…",
+    "empty": "No public repositories yet.",
+    "error": "Could not load repositories from GitHub."
+  },
+  "news": {
+    "heading": "What's New"
+  },
+  "footer": {
+    "github": "GitHub",
+    "stripe": "Payments processed securely by Stripe"
+  },
+  "accessibility": {
+    "skipLink": "Skip to main content"
+  },
+  "buttons": {
+    "buy": "Buy now",
+    "download": "Download",
+    "source": "Source",
+    "viewGitHub": "View on GitHub"
+  }
 }
