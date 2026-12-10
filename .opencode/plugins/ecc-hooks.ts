@@ -230,7 +230,7 @@ export const ECCHooksPluginDefinition = {
 
     // Custom tools: registered through a transform, resolving the V1 tool
     // modules lazily inside execute so a broken tools/ install only affects
-    // these two tools when actually invoked.
+    // these tools when actually invoked.
     if (typeof ctx?.tool?.transform === "function") {
       registrations.push(
         await ctx.tool.transform((editor: any) => {
@@ -267,6 +267,117 @@ export const ECCHooksPluginDefinition = {
             },
             execute: async (input: any, context: any) => {
               const mod = await loadToolModule("dependency-analyzer", PLUGIN_DIR)
+              const result = await mod.execute(input ?? {}, context ?? { directory: worktreePath, worktree: worktreePath })
+              return { content: String(result) }
+            },
+          })
+          editor.add({
+            name: "check-coverage",
+            description:
+              "Check test coverage against a threshold and identify files with low coverage. Reads coverage reports from common locations.",
+            input: {
+              type: "object",
+              properties: {
+                threshold: { type: "number", description: "Minimum coverage percentage required (default: 80)" },
+                showUncovered: { type: "boolean", description: "Show list of uncovered files (default: true)" },
+                format: { type: "string", enum: ["summary", "detailed", "json"], description: "Output format (default: summary)" },
+              },
+              additionalProperties: false,
+            },
+            execute: async (input: any, context: any) => {
+              const mod = await loadToolModule("check-coverage", PLUGIN_DIR)
+              const result = await mod.execute(input ?? {}, context ?? { directory: worktreePath, worktree: worktreePath })
+              return { content: String(result) }
+            },
+          })
+          editor.add({
+            name: "format-code",
+            description:
+              "Detect formatter for a file and return the exact command to run (Biome, Prettier, Black, gofmt, rustfmt, swift-format). Supports cross-platform command generation.",
+            input: {
+              type: "object",
+              properties: {
+                filePath: { type: "string", description: "Path to the file to format" },
+                formatter: { type: "string", enum: ["biome", "prettier", "black", "gofmt", "rustfmt", "swift-format"], description: "Optional formatter override" },
+              },
+              additionalProperties: false,
+            },
+            execute: async (input: any, context: any) => {
+              const mod = await loadToolModule("format-code", PLUGIN_DIR)
+              const result = await mod.execute(input ?? {}, context ?? { directory: worktreePath, worktree: worktreePath })
+              return { content: String(result) }
+            },
+          })
+          editor.add({
+            name: "git-summary",
+            description: "Generate git summary with branch, status, recent commits, and optional diff stats.",
+            input: {
+              type: "object",
+              properties: {
+                depth: { type: "number", description: "Number of recent commits to include (default: 5)" },
+                includeDiff: { type: "boolean", description: "Include diff stats against base branch (default: true)" },
+                baseBranch: { type: "string", description: "Base branch for diff comparison (default: main)" },
+              },
+              additionalProperties: false,
+            },
+            execute: async (input: any, context: any) => {
+              const mod = await loadToolModule("git-summary", PLUGIN_DIR)
+              const result = await mod.execute(input ?? {}, context ?? { directory: worktreePath, worktree: worktreePath })
+              return { content: String(result) }
+            },
+          })
+          editor.add({
+            name: "lint-check",
+            description: "Detect linter for a target path and return command for check/fix runs. Supports cross-platform command generation.",
+            input: {
+              type: "object",
+              properties: {
+                target: { type: "string", description: "File or directory to lint (default: current directory)" },
+                fix: { type: "boolean", description: "Enable auto-fix mode" },
+                linter: { type: "string", enum: ["biome", "eslint", "ruff", "pylint", "golangci-lint"], description: "Optional linter override" },
+              },
+              additionalProperties: false,
+            },
+            execute: async (input: any, context: any) => {
+              const mod = await loadToolModule("lint-check", PLUGIN_DIR)
+              const result = await mod.execute(input ?? {}, context ?? { directory: worktreePath, worktree: worktreePath })
+              return { content: String(result) }
+            },
+          })
+          editor.add({
+            name: "run-tests",
+            description:
+              "Run the test suite with optional coverage, watch mode, or specific test patterns. Automatically detects package manager (npm, pnpm, yarn, bun) and test framework.",
+            input: {
+              type: "object",
+              properties: {
+                pattern: { type: "string", description: "Test file pattern or specific test name to run" },
+                coverage: { type: "boolean", description: "Run with coverage reporting (default: false)" },
+                watch: { type: "boolean", description: "Run in watch mode for continuous testing (default: false)" },
+                updateSnapshots: { type: "boolean", description: "Update Jest/Vitest snapshots (default: false)" },
+              },
+              additionalProperties: false,
+            },
+            execute: async (input: any, context: any) => {
+              const mod = await loadToolModule("run-tests", PLUGIN_DIR)
+              const result = await mod.execute(input ?? {}, context ?? { directory: worktreePath, worktree: worktreePath })
+              return { content: String(result) }
+            },
+          })
+          editor.add({
+            name: "security-audit",
+            description: "Run a comprehensive security audit including dependency vulnerabilities, secret scanning, and common security issues.",
+            input: {
+              type: "object",
+              properties: {
+                type: { type: "string", enum: ["all", "dependencies", "secrets", "code"], description: "Type of audit to run (default: all)" },
+                fix: { type: "boolean", description: "Attempt to auto-fix dependency vulnerabilities (default: false)" },
+                severity: { type: "string", enum: ["low", "moderate", "high", "critical"], description: "Minimum severity level to report (default: moderate)" },
+              },
+              additionalProperties: false,
+            },
+            execute: async (input: any, context: any) => {
+              const mod = await loadToolModule("security-audit", PLUGIN_DIR)
               const result = await mod.execute(input ?? {}, context ?? { directory: worktreePath, worktree: worktreePath })
               return { content: String(result) }
             },
