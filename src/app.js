@@ -15,6 +15,25 @@ if (isBrowser) {
 // Abort controller for cleanup between loads and on page unload
 let abortController;
 
+/**
+ * Safely extract repository name with null-fallback.
+ * @param {any} repo - Repository object
+ * @returns {string} - Repository name or empty string
+ */
+function getRepoName(repo) {
+  return repo?.name !== undefined && repo?.name !== null ? String(repo.name) : '';
+}
+
+/**
+ * Safely extract repository star count with null-fallback.
+ * Pattern: repo.stargazers_count || 0 (handles null/undefined)
+ * @param {any} repo - Repository object
+ * @returns {number} - Star count or 0
+ */
+function getRepoStars(repo) {
+  return repo?.stargazers_count || 0;
+}
+
 // Create a new-tab link with safe rel attributes and referrer policy
 function createLink(className, href, text) {
   const link = document.createElement("a");
@@ -45,7 +64,7 @@ function createRepoCard(repo) {
   meta.className = "meta";
   const metaValues = [
     repo.language,
-    `★ ${repo.stargazers_count || 0}`,
+    `★ ${getRepoStars(repo)}`,
     repo.license?.spdx_id,
   ];
   for (const value of metaValues) {
@@ -67,7 +86,6 @@ function createRepoCard(repo) {
   return card;
 }
 
-// Featured repo first, then by star count (null-safe fallback to 0)
 /**
  * Compare two repositories for sorting.
  * MacGamingHelper is always featured (first). Otherwise sort by star count descending.
@@ -76,8 +94,8 @@ function createRepoCard(repo) {
  * @returns -1 if repoA should come first, 1 if repoB should come first, 0 otherwise
  */
 function compareRepos(repoA, repoB) {
-  const nameA = repoA && repoA.name ? String(repoA.name) : '';
-  const nameB = repoB && repoB.name ? String(repoB.name) : '';
+  const nameA = getRepoName(repoA);
+  const nameB = getRepoName(repoB);
 
   if (nameA === "MacGamingHelper") {
     return -1;
@@ -86,13 +104,7 @@ function compareRepos(repoA, repoB) {
     return 1;
   }
 
-  const starsA = repoA && repoA.stargazers_count !== undefined
-    ? Number(repoA.stargazers_count)
-    : 0;
-  const starsB = repoB && repoB.stargazers_count !== undefined
-    ? Number(repoB.stargazers_count)
-    : 0;
-  return starsB - starsA;
+  return getRepoStars(repoB) - getRepoStars(repoA);
 }
 
 /**
@@ -206,7 +218,7 @@ function formatRepoStats(repo) {
 }
 
 // Export functions for testing and external use
-export { createLink, createRepoCard, compareRepos, loadRepos, formatRepoStats, validateConfig, HIDDEN_REPOS };
+export { createLink, createRepoCard, compareRepos, loadRepos, formatRepoStats, validateConfig, HIDDEN_REPOS, getRepoName, getRepoStars };
 
 // Initial load (browser only; skipped under Node.js test imports)
 if (isBrowser) {
