@@ -1,6 +1,9 @@
 // Repositories hidden from the list (this storefront repo itself)
 const HIDDEN_REPOS = ["zerodevllc-store"];
 
+// Import i18n instance for localization
+import { i18n } from './i18n.js';
+
 // Detect browser environment (guards against Node.js test imports)
 const isBrowser = typeof document !== "undefined" && typeof window !== "undefined";
 
