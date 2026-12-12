@@ -1,249 +1,227 @@
 ---
 type: plan
 scope: features
-description: Add multi-language/i18n support to ZeroDev LLC software store
+description: Complete i18n integration for ZeroDev LLC software store
 estimated_effort: medium
 ---
 
-# Implementation Plan: Multi-language/i18n Support
+# Implementation Plan: i18n Integration Completion
 
 ## Summary
 
-Add internationalization (i18n) support to the ZeroDev LLC software store frontend. The project already has a `locales/en.json` file with basic strings, but no i18n runtime. This plan implements a lightweight, client-side i18n system that:
-
-- Loads locale files dynamically based on user preference
-- Supports language switching without page reload
-- Maintains 80%+ test coverage
-- Follows security-first and TDD principles
+The i18n module (`src/i18n.js`) and test suite (`test/i18n.unit.test.js`) are already implemented. This plan completes the remaining integration work: adding a language selector UI, wiring i18n into app initialization, adding `data-i18n` attributes to HTML elements, and creating additional locale files.
 
 ## Affected Components
 
-- **Source Files**: `src/i18n.js` (new i18n module), `src/app.js` (wire i18n), `index.html` (add language selector, update text nodes)
-- **Configuration**: `config.json` (add default language), `locales/en.json` (expand), new locale files
-- **Tests**: `test/i18n.unit.test.js` (add i18n unit tests), `test/index.test.js` (add integration tests)
-- **Skills**: `skills/tdd-workflow` (follow TDD), `skills/refactor-cleaner` (clean up hardcoded strings)
+- **Source Files**: `src/app.js` (wire i18n initialization), `index.html` (add language selector, add data-i18n attributes)
+- **Configuration**: `config.json` (add default language preference)
+- **Locales**: `locales/es.json`, `locales/fr.json`, `locales/de.json`, `locales/ja.json` (new locale files)
+- **Skills**: `skills/tdd-workflow` (follow TDD for any new implementation), `skills/refactor-cleaner` (clean up hardcoded strings)
 
 ## Phases
 
-### Phase 1: Foundation (Core i18n Implementation)
+### Phase 1: Language Selector UI (Index HTML)
 
-#### 1.1 Create i18n Module (`src/i18n.js`)
+#### 1.1 Add Language Selector to Header
 
-- [ ] Write failing tests first (TDD)
-- [ ] Implement `I18n` class with:
-  - `loadLocale(lang)` - fetch and cache locale JSON
-  - `t(key, params?)` - translate with interpolation
-  - `setLanguage(lang)` - switch language, update DOM
-  - `getLanguage()` - get current language
-  - `subscribe(callback)` - notify subscribers of language changes
-- [ ] Support fallback to English for missing keys
-- [ ] Export singleton instance
-
-#### 1.2 Expand English Locale (`locales/en.json`)
-
-- [ ] Extract all hardcoded strings from `index.html` and `src/app.js`
-- [ ] Add keys for: header, hero, featured product, repo cards, footer, error messages, loading states
-- [ ] Use nested structure for organization (e.g., `header.title`, `footer.copyright`)
-
-#### 1.3 Add Language Selector to HTML
-
-- [ ] Add `<select id="lang-select">` in header with flag icons
+- [ ] Add `<select id="lang-select">` in header with option values 'en', 'es', 'fr', 'de', 'ja'
+- [ ] Add flag icons next to each language option
 - [ ] Style with existing CSS variables
-- [ ] Ensure accessibility (aria-label, keyboard navigation)
+- [ ] Ensure accessibility (aria-label, keyboard navigation via tabindex)
+- [ ] Add onchange handler that calls `i18n.setLanguage()`
 
-#### 1.4 Wire i18n into App Initialization
+#### 1.2 Add data-i18n Attributes to HTML Elements
 
-- [ ] Import i18n in `src/app.js`
-- [ ] Initialize on DOMContentLoaded
-- [ ] Apply translations to static HTML elements
-- [ ] Update dynamic content (repo cards) to use i18n
-- [ ] Persist language preference in localStorage
+- [ ] Add `data-i18n="header.brand"` to `<div class="brand">`
+- [ ] Add `data-i18n="header.title"` to `<h1>` with `<span data-i18n="header.titleHighlight">`
+- [ ] Add `data-i18n="header.subtitle"` to `<p class="sub">`
+- [ ] Add `data-i18n="featured.badge"` to `<span class="badge">Featured</span>`
+- [ ] Add `data-i18n="featured.name"` to `<h3>Mac Gaming Helper</h3>`
+- [ ] Add `data-i18n="featured.description"` to `<p>` in featured card
+- [ ] Add `data-i18n="card.viewGitHub"` to GitHub link text
+- [ ] Add `data-i18n="card.supportBuy"` to Support/Buy link text
+- [ ] Add `data-i18n="footer.copyright"` to copyright year
+- [ ] Add `data-i18n="footer.github"` to GitHub link
+- [ ] Add `data-i18n="footer.stripe"` to Stripe link
 
-### Phase 2: Integration & Testing
+### Phase 2: App Initialization Wiring
 
-#### 2.1 Unit Tests for i18n Module
+#### 2.1 Wire i18n Initialization in src/app.js
 
-- [ ] Test `loadLocale()` fetches and caches correctly
-- [ ] Test `t()` returns correct translations
-- [ ] Test `t()` with interpolation params
-- [ ] Test fallback to English for missing keys
-- [ ] Test `setLanguage()` updates internal state
-- [ ] Test `subscribe()` notifies on language change
-- [ ] Test localStorage persistence
+- [ ] Import i18n at the top (already imported)
+- [ ] Call `i18n.init()` on DOMContentLoaded
+- [ ] Add language selector event listener to switch languages
+- [ ] Persist language preference via i18n.setLanguage()
 
-#### 2.2 Integration Tests
+#### 2.2 Update createRepoCard to Use i18n
 
-- [ ] Test language selector changes UI text
-- [ ] Test repo cards use translated strings
-- [ ] Test error/loading messages are translated
-- [ ] Test localStorage persistence across reloads
-- [ ] Test fallback when locale file fails to load
-- [ ] Test CSP allows locale file fetching
+- [ ] Update `createRepoCard()` to accept locale or use i18n.t() for static text
+- [ ] Replace hardcoded strings like "No description provided." with i18n.t('repo.noDescription')
+- [ ] Replace "View on GitHub" with i18n.t('repo.viewGitHub')
+- [ ] Replace "Support / Buy" with i18n.t('repo.supportBuy')
 
-#### 2.3 Add New Locale Files
+### Phase 3: New Locale Files
 
-- [ ] Create `locales/es.json` (Spanish)
-- [ ] Create `locales/fr.json` (French)
-- [ ] Create `locales/de.json` (German)
-- [ ] Create `locales/ja.json` (Japanese)
-- [ ] Validate all keys match English structure
+#### 3.1 Create Spanish Locale (locales/es.json)
 
-### Phase 3: Documentation & Polish
+- [ ] Translate all en.json keys to Spanish
+- [ ] Maintain nested structure exactly matching en.json
+- [ ] Test that loadLocale('es') fetches and caches correctly
 
-#### 3.1 Update Documentation
+#### 3.2 Create French Locale (locales/fr.json)
 
-- [ ] Update `README.md` with i18n usage instructions
+- [ ] Translate all en.json keys to French
+- [ ] Maintain nested structure exactly matching en.json
+
+#### 3.3 Create German Locale (locales/de.json)
+
+- [ ] Translate all en.json keys to German
+- [ ] Maintain nested structure exactly matching en.json
+
+#### 3.4 Create Japanese Locale (locales/ja.json)
+
+- [ ] Translate all en.json keys to Japanese
+- [ ] Maintain nested structure exactly matching en.json
+- [ ] Validate key structure matches en.json
+
+#### 3.5 Validate Locale Structure
+
+- [ ] Run script to verify all locales have same key structure as en.json
+- [ ] Fix any missing keys or structure mismatches
+
+### Phase 4: Documentation & Polish
+
+#### 4.1 Update README.md
+
+- [ ] Add i18n usage section
 - [ ] Document how to add new languages
-- [ ] Add i18n section to `CONTRIBRIBUTING.md`
+- [ ] Add contribution guidelines for locale files
 
-#### 3.2 Performance Optimization
+#### 4.2 Update CONTRIBUTING.md
 
-- [ ] Preload default locale (English) in HTML
-- [ ] Lazy-load other locales on demand
-- [ ] Add cache headers for locale files
-- [ ] Minimize bundle size impact
+- [ ] Add i18n section to contributing guide
+- [ ] Document locale file creation requirements
 
-#### 3.3 Accessibility Review
+#### 4.3 Performance Optimization
 
-- [ ] Verify language selector is keyboard accessible
-- [ ] Ensure `lang` attribute updates on language change
+- [ ] Preload default locale (English) in HTML via `<script type="import-map">` or inline fallback
+- [ ] Lazy-load other locales on demand (already supported by i18n.loadLocale)
+- [ ] Monitor bundle size impact
+
+#### 4.4 Accessibility Review
+
+- [ ] Verify language selector is keyboard accessible (tabindex, arrow keys)
+- [ ] Ensure `lang` attribute updates on language change (already in i18n.setLanguage)
 - [ ] Test with screen readers
-- [ ] Verify RTL language support (future)
+- [ ] Verify RTL language support considerations (document for future)
 
-### Phase 4: Release Preparation
+### Phase 5: Final Verification
 
-#### 4.1 Final Verification
+#### 5.1 Run Full Test Suite
 
-- [ ] Run full test suite: `npm run verify`
+- [ ] Run `npm test` - all 130+ tests should pass
 - [ ] Confirm 80%+ test coverage maintained
 - [ ] Run security audit: `npm audit`
-- [ ] Test in multiple browsers (Chrome, Firefox, Safari)
 
-#### 4.2 Version Bump & Changelog
+#### 5.2 Manual Testing
 
-- [ ] Update version in `package.json`
-- [ ] Update `CHANGELOG.md` with i18n feature
-- [ ] Tag release
+- [ ] Test language switching in browser
+- [ ] Verify DOM updates when language changes
+- [ ] Verify localStorage persistence across reloads
+- [ ] Verify fallback to English for missing translations
+
+#### 5.3 CSP Compliance
+
+- [ ] Verify CSP allows locale file fetching (currently: `connect-src 'self' https://api.github.com`)
+- [ ] May need to add `connect-src https://raw.githubusercontent.com` or use data: URIs
+- [ ] Test that locale files load correctly in production CSP environment
 
 ## Success Criteria
 
-- [ ] All 129+ existing tests pass
-- [ ] New i18n tests achieve 80%+ coverage
+- [ ] Language selector UI added to header and functional
+- [ ] All user-facing text has `data-i18n` attribute
 - [ ] Language switching works without page reload
-- [ ] All user-facing text is translatable
-- [ ] localStorage persistence works
+- [ ] All 4 additional locale files created with matching structure
+- [ `i18n.init()` runs on page load and restores saved language
+- [ ] localStorage persistence works across sessions
 - [ ] Fallback to English for missing translations
+- [ ] All existing tests pass (130+)
+- [ ] 80%+ test coverage maintained
 - [ ] No security vulnerabilities introduced
-- [ ] Performance budget maintained (<100KB raw, <25KB gzipped)
-- [ ] CSP allows locale file loading
-- [ ] Accessibility standards met (WCAG 2.2 AA)
+- [ ] Performance budget maintained
 
 ## Risks and Mitigations
 
 | Risk | Likelihood | Impact | Mitigation |
 |------|------------|--------|------------|
-| Locale files not loading due to CSP | Medium | High | Add locale file fetching to CSP `connect-src` directive |
+| Locale files not loading due to CSP | Medium | High | Add locale fetching to CSP or use preload; validate in CI |
 | Missing translation keys in new locales | High | Medium | Validate locale files in CI; show key name as fallback in dev |
-| Breaking existing tests | Low | High | TDD approach - write tests first, ensure all pass before refactor |
+| Breaking existing tests | Low | High | TDD approach - verify all pass before refactor |
 | Performance regression | Low | Medium | Lazy-load locales; preload only default; monitor bundle size |
-| RTL language layout issues | Low | Low | Defer RTL support to future phase; document known limitation |
+| Language selector accessibility issues | Medium | Medium | Test with keyboard navigation, screen readers; use established pattern |
+| CSP blocking locale fetches | Medium | High | Add appropriate CSP directive or inline fallback translations |
 
 ## Technical Details
 
-### i18n Module API Design
+### i18n Module API (already implemented)
 
 ```javascript
-// src/i18n.js
 class I18n {
-  constructor() {
-    this.locale = 'en';
-    this.translations = { en: {} };
-    this.subscribers = new Set();
-    this.cache = new Map();
-  }
-
-  async loadLocale(lang) { /* fetch + cache */ }
-  t(key, params = {}) { /* translate with interpolation */ }
-  async setLanguage(lang) { /* load + notify subscribers */ }
-  getLanguage() { return this.locale; }
-  subscribe(fn) { /* return unsubscribe fn */ }
+  async loadLocale(lang)        // fetch and cache locale JSON
+  t(key, params = {})           // translate with interpolation
+  async setLanguage(lang)       // switch language, update DOM
+  getLanguage()                 // get current language
+  subscribe(fn)                 // notify subscribers on change
+  init()                        // initialize from localStorage
+  applyTranslations(root)       // apply translations to data-i18n elements
 }
-
-export const i18n = new I18n();
 ```
 
-### Locale File Structure
+### Locale File Structure (example en.json)
 
 ```json
 {
-  "header": {
-    "brand": "ZeroDev LLC · macOS software",
-    "title": "Software that makes your Mac",
-    "titleHighlight": "play harder",
-    "subtitle": "Small, focused, offline-friendly macOS tools — built by ZeroDev LLC, sold with a simple one-time Stripe checkout."
-  },
-  "hero": {
-    "alt": "Mac Gaming Helper app - real-time performance overlay with controller mapping UI"
-  },
-  "featured": {
-    "badge": "Featured",
-    "name": "Mac Gaming Helper",
-    "description": "Turn a PlayStation DualSense or DualShock 4 into a first-class Mac controller...",
-    "meta": {
-      "os": "macOS 14+",
-      "arch": "Apple silicon",
-      "license": "one-time · lifetime updates"
-    },
-    "buttons": {
-      "buy": "Buy now — $4.99",
-      "download": "Download",
-      "source": "Source"
-    }
-  },
-  "allSoftware": {
-    "heading": "All software",
-    "loading": "Loading repositories…",
-    "empty": "No public repositories yet.",
-    "error": "Could not load repositories from GitHub."
-  },
-  "card": {
-    "viewGitHub": "View on GitHub",
-    "supportBuy": "Support / Buy",
-    "noDescription": "No description provided."
-  },
-  "meta": {
-    "stars": "★ {{count}}"
-  },
-  "news": {
-    "heading": "What's New"
-  },
-  "footer": {
-    "copyright": "© 2026 ZeroDev LLC",
-    "github": "GitHub",
-    "stripe": "Payments processed securely by Stripe"
-  },
-  "accessibility": {
-    "skipLink": "Skip to main content"
-  }
+  "header": { "brand": "...", "title": "...", "subtitle": "..." },
+  "hero": { "alt": "...", "title": "..." },
+  "featured": { "badge": "...", "name": "...", "description": "...", "meta": {...}, "buttons": {...} },
+  "repo": { "viewGitHub": "...", "supportBuy": "...", "noDescription": "..." },
+  "repos": { "heading": "...", "loading": "...", "empty": "...", "error": "..." },
+  "news": { "heading": "..." },
+  "footer": { "github": "...", "stripe": "..." },
+  "accessibility": { "skipLink": "..." },
+  "buttons": { "buy": "...", "download": "...", "source": "...", "viewGitHub": "..." }
 }
 ```
 
-### HTML Data Attributes for Translation
+### HTML Data Attributes Pattern
 
 ```html
-<!-- Static elements -->
-<h1 data-i18n="header.title"><span class="grad" data-i18n="header.titleHighlight">play harder</span></h1>
-<p class="sub" data-i18n="header.subtitle"></p>
+<!-- Before: hardcoded -->
+<h1>Software that makes your Mac</h1>
 
-<!-- Dynamic elements (repo cards) use i18n.t() in JS -->
+<!-- After: i18n-enabled -->
+<h1 data-i18n="header.title"><span class="grad" data-i18n="header.titleHighlight">play harder</span></h1>
+```
+
+### Language Selector HTML
+
+```html
+<select id="lang-select" aria-label="Select language">
+  <option value="en" data-icon="🇺🇸">English</option>
+  <option value="es" data-icon="🇪🇸">Español</option>
+  <option value="fr" data-icon="🇫🇷">Français</option>
+  <option value="de" data-icon="🇩🇪">Deutsch</option>
+  <option value="ja" data-icon="🇯🇵">日本語</option>
+</select>
 ```
 
 ## Implementation Order (TDD)
 
-1. **Test**: Write `test/i18n.unit.test.js` with all unit test cases
-2. **Implement**: Create `src/i18n.js` to pass tests
-3. **Test**: Add integration tests to `test/index.test.js`
-4. **Implement**: Wire i18n into `src/app.js` and `index.html`
-5. **Test**: Add locale files and test language switching
-6. **Refactor**: Clean up hardcoded strings, optimize
+1. **Test**: Verify current test suite passes
+2. **Implement**: Add language selector to index.html
+3. **Implement**: Add data-i18n attributes to HTML elements
+4. **Implement**: Wire i18n.init() in src/app.js
+5. **Implement**: Update createRepoCard to use i18n.t()
+6. **Implement**: Create new locale files (es, fr, de, ja)
 7. **Verify**: Run full test suite, check coverage
+8. **Refactor**: Clean up any remaining hardcoded strings
