@@ -2,10 +2,11 @@
 const HIDDEN_REPOS = ["zerodevllc-store"];
 
 // Import i18n instance for localization
-import { i18n } from './i18n.js';
+import { i18n } from "./i18n.js";
 
 // Detect browser environment (guards against Node.js test imports)
-const isBrowser = typeof document !== "undefined" && typeof window !== "undefined";
+const isBrowser =
+  typeof document !== "undefined" && typeof window !== "undefined";
 
 // Ensure the featured buy button uses the Stripe link from config
 if (isBrowser) {
@@ -24,7 +25,9 @@ let abortController;
  * @returns {string} - Repository name or empty string
  */
 function getRepoName(repo) {
-  return repo?.name !== undefined && repo?.name !== null ? String(repo.name) : '';
+  return repo?.name !== undefined && repo?.name !== null
+    ? String(repo.name)
+    : "";
 }
 
 /**
@@ -59,7 +62,7 @@ function createRepoCard(repo) {
   card.appendChild(h3);
 
   const p = document.createElement("p");
-  p.textContent = repo.description || "No description provided.";
+  p.textContent = repo.description || i18n.t("repo.noDescription");
   card.appendChild(p);
 
   // Meta line: language, star count (with fallback), optional license
@@ -82,8 +85,12 @@ function createRepoCard(repo) {
 
   const row = document.createElement("div");
   row.className = "row";
-  row.appendChild(createLink("btn ghost", repo.html_url, "View on GitHub"));
-  row.appendChild(createLink("btn primary", window.STRIPE_LINK, "Support / Buy"));
+  row.appendChild(
+    createLink("btn ghost", repo.html_url, i18n.t("repo.viewGitHub")),
+  );
+  row.appendChild(
+    createLink("btn primary", window.STRIPE_LINK, i18n.t("repo.supportBuy")),
+  );
   card.appendChild(row);
 
   return card;
@@ -120,7 +127,7 @@ function validateConfig(githubUser, stripeLink) {
   if (githubUser === null) {
     return { valid: false, error: "Missing GITHUB_USER" };
   }
-  if (typeof githubUser !== 'string') {
+  if (typeof githubUser !== "string") {
     return { valid: false, error: "Missing or invalid GITHUB_USER" };
   }
   if (!githubUser.trim()) {
@@ -129,10 +136,10 @@ function validateConfig(githubUser, stripeLink) {
   if (stripeLink === null) {
     return { valid: false, error: "Missing STRIPE_LINK" };
   }
-  if (typeof stripeLink !== 'string') {
+  if (typeof stripeLink !== "string") {
     return { valid: false, error: "Missing or invalid STRIPE_LINK" };
   }
-  if (!stripeLink.startsWith('https://buy.stripe.com/')) {
+  if (!stripeLink.startsWith("https://buy.stripe.com/")) {
     return { valid: false, error: "STRIPE_LINK must be a Stripe checkout URL" };
   }
   return { valid: true };
@@ -214,14 +221,24 @@ if (isBrowser) {
  * @returns Formatted string: "name - description (stars stars)"
  */
 function formatRepoStats(repo) {
-  const name = repo.name ?? '';
-  const description = repo.description || 'No description provided.';
-  const stars = repo.stargazers_count ?? 0;
+  const name = getRepoName(repo);
+  const description = repo.description || "No description provided.";
+  const stars = getRepoStars(repo);
   return `${name} - ${description} (${stars} stars)`;
 }
 
 // Export functions for testing and external use
-export { createLink, createRepoCard, compareRepos, loadRepos, formatRepoStats, validateConfig, HIDDEN_REPOS, getRepoName, getRepoStars };
+export {
+  createLink,
+  createRepoCard,
+  compareRepos,
+  loadRepos,
+  formatRepoStats,
+  validateConfig,
+  HIDDEN_REPOS,
+  getRepoName,
+  getRepoStars,
+};
 
 // Initial load (browser only; skipped under Node.js test imports)
 if (isBrowser) {

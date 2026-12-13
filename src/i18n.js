@@ -5,7 +5,7 @@
 
 class I18n {
   constructor() {
-    this.locale = 'en';
+    this.locale = "en";
     this.translations = { en: {} };
     this.subscribers = new Set();
     this.cache = new Map();
@@ -25,7 +25,7 @@ class I18n {
 
     try {
       const response = await fetch(`/locales/${lang}.json`, {
-        headers: { Accept: 'application/json' },
+        headers: { Accept: "application/json" },
       });
 
       if (!response.ok) {
@@ -43,6 +43,27 @@ class I18n {
   }
 
   /**
+   * Resolve a translation value from locale data using dot-notation keys.
+   * @param {Object} localeData - Translation locale data object
+   * @param {string} key - Translation key (dot notation)
+   * @returns {any} - Resolved value (or key as fallback)
+   */
+  _resolveTranslation(localeData, key) {
+    const keys = key.split(".");
+    let value = localeData;
+
+    for (const k of keys) {
+      if (value && typeof value === "object" && k in value) {
+        value = value[k];
+      } else {
+        return key; // Key not found, return as fallback
+      }
+    }
+
+    return value;
+  }
+
+  /**
    * Translate a key with optional interpolation
    * @param {string} key - Translation key (dot notation)
    * @param {Object} params - Interpolation parameters
@@ -50,23 +71,20 @@ class I18n {
    */
   t(key, params = {}) {
     const localeData = this.translations[this.locale] || this.translations.en;
-    const keys = key.split('.');
-    let value = localeData;
+    const value = this._resolveTranslation(localeData, key);
 
-    for (const k of keys) {
-      if (value && typeof value === 'object' && k in value) {
-        value = value[k];
-      } else {
-        // Fallback to English if current locale doesn't have the key
-        if (this.locale !== 'en') {
-          return this._translateFromFallback(key, params);
+    if (typeof value !== "string") {
+      // Fallback to English if current locale doesn't have the key
+      if (this.locale !== "en") {
+        const enValue = this._resolveTranslation(this.translations.en, key);
+        if (typeof enValue === "string") {
+          return enValue.replace(/\{\{(\w+)\}\}/g, (match, param) => {
+            return params[param] !== undefined ? String(params[param]) : match;
+          });
         }
-        return key; // Return key as fallback
+        return key;
       }
-    }
-
-    if (typeof value !== 'string') {
-      return key;
+      return key; // Return key as fallback
     }
 
     // Interpolate parameters
@@ -82,19 +100,9 @@ class I18n {
    * @returns {string} - Translated string or key
    */
   _translateFromFallback(key, params = {}) {
-    const localeData = this.translations.en;
-    const keys = key.split('.');
-    let value = localeData;
+    const value = this._resolveTranslation(this.translations.en, key);
 
-    for (const k of keys) {
-      if (value && typeof value === 'object' && k in value) {
-        value = value[k];
-      } else {
-        return key;
-      }
-    }
-
-    if (typeof value !== 'string') {
+    if (typeof value !== "string") {
       return key;
     }
 
@@ -116,8 +124,8 @@ class I18n {
     const success = await this.loadLocale(lang);
     if (!success) {
       // Fallback to English
-      if (lang !== 'en') {
-        return this.setLanguage('en');
+      if (lang !== "en") {
+        return this.setLanguage("en");
       }
       return false;
     }
@@ -126,13 +134,13 @@ class I18n {
 
     // Persist to localStorage
     try {
-      window.localStorage.setItem('preferred-language', lang);
+      window.localStorage.setItem("preferred-language", lang);
     } catch {
       // localStorage might not be available (private browsing, etc.)
     }
 
     // Update HTML lang attribute
-    document.documentElement.setAttribute('lang', lang);
+    document.documentElement.setAttribute("lang", lang);
 
     // Notify subscribers
     this._notifySubscribers(lang);
@@ -163,11 +171,11 @@ class I18n {
    * @param {string} lang - New language code
    */
   _notifySubscribers(lang) {
-    this.subscribers.forEach(callback => {
+    this.subscribers.forEach((callback) => {
       try {
         callback(lang);
       } catch (error) {
-        console.error('i18n subscriber error:', error);
+        console.error("i18n subscriber error:", error);
       }
     });
   }
@@ -178,21 +186,21 @@ class I18n {
    */
   async init() {
     // Try to load preferred language from localStorage
-    let savedLang = 'en';
+    let savedLang = "en";
     try {
-      const stored = window.localStorage.getItem('preferred-language');
-      savedLang = stored || 'en';
+      const stored = window.localStorage.getItem("preferred-language");
+      savedLang = stored || "en";
     } catch {
       // localStorage not available
     }
 
     // Load the locale if not already loaded
-    if (!this.translations[savedLang] && savedLang !== 'en') {
+    if (!this.translations[savedLang] && savedLang !== "en") {
       await this.loadLocale(savedLang);
     }
-    
+
     this.locale = savedLang;
-    document.documentElement.setAttribute('lang', savedLang);
+    document.documentElement.setAttribute("lang", savedLang);
   }
 
   /**
@@ -200,9 +208,9 @@ class I18n {
    * @param {Element} root - Root element to search (default: document)
    */
   applyTranslations(root = document) {
-    const elements = root.querySelectorAll('[data-i18n]');
-    elements.forEach(element => {
-      const key = element.getAttribute('data-i18n');
+    const elements = root.querySelectorAll("[data-i18n]");
+    elements.forEach((element) => {
+      const key = element.getAttribute("data-i18n");
       if (key) {
         const translation = this.t(key);
         // Only set textContent if different to avoid unnecessary DOM updates
